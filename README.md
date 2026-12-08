@@ -1,8 +1,8 @@
 # ASTRAL FOUNDRY — Celestial Clockwork Pinball
 
-[![make.fun competition](https://img.shields.io/badge/make.fun-best--pinball--game--20261208--1600-f4d27c?style=flat-square)](https://make.fun/bounty/best-pinball-game-20261208-1600)
-[![Offline HTML5 Canvas](https://img.shields.io/badge/HTML5_Canvas-100%25_Offline-38e8ff?style=flat-square)](game/index.html)
-[![License: MIT](https://img.shields.io/badge/License-MIT-ff9c2a?style=flat-square)](LICENSE)
+[![make.fun · best-pinball-game-20261208-1600](https://make.fun/badge/best-pinball-game-20261208-1600.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+[![rank](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+[![reward](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 
 **ASTRAL FOUNDRY** is an original, 100% offline HTML5 Canvas arcade pinball game built for make.fun's `best-pinball-game-20261208-1600` competition.
 
