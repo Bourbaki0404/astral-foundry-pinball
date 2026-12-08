@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTRAL FOUNDRY — Celestial Clockwork Pinball</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="cabinet-shell" class="cabinet-shell">
+    <aside id="left-panel" class="side-panel left-panel" aria-label="Table Emblem and Missions">
+      <div class="backglass-card">
+        <div class="emblem-crest" aria-hidden="true">
+          <div class="crest-ring"></div>
+          <div class="crest-core"></div>
+        </div>
+        <h1 class="game-title">ASTRAL<br /><span>FOUNDRY</span></h1>
+        <p class="game-subtitle">CELESTIAL CLOCKWORK PINBALL</p>
+      </div>
+
+      <section class="panel-card missions-card">
+        <h2 class="panel-heading">FOUNDRY OBJECTIVES</h2>
+        <ul id="mission-list" class="mission-list">
+          <li id="mission-rollover" class="mission-item">
+            <span class="mission-led"></span>
+            <span class="mission-text">A-S-T Top Rollovers</span>
+            <span id="mission-rollover-prog" class="mission-prog">0/3</span>
+          </li>
+          <li id="mission-targets" class="mission-item">
+            <span class="mission-led"></span>
+            <span class="mission-text">Crystal Drop Banks</span>
+            <span id="mission-targets-prog" class="mission-prog">0/6</span>
+          </li>
+          <li id="mission-ramps" class="mission-item">
+            <span class="mission-led"></span>
+            <span class="mission-text">Starforge Ramp Chain</span>
+            <span id="mission-ramps-prog" class="mission-prog">0/3</span>
+          </li>
+          <li id="mission-lock" class="mission-item">
+            <span class="mission-led"></span>
+            <span class="mission-text">Eclipse Multiball Lock</span>
+            <span id="mission-lock-prog" class="mission-prog">0/3</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel-card multiplier-card">
+        <h2 class="panel-heading">BONUS MULTIPLIER</h2>
+        <div id="multiplier-ladder" class="multiplier-ladder">
+          <span class="mult-pip active" data-mult="1">1X</span>
+          <span class="mult-pip" data-mult="2">2X</span>
+          <span class="mult-pip" data-mult="3">3X</span>
+          <span class="mult-pip" data-mult="5">5X</span>
+          <span class="mult-pip" data-mult="8">8X</span>
+        </div>
+      </section>
+
+      <section class="panel-card controls-card">
+        <h2 class="panel-heading">CONTROLS</h2>
+        <div class="controls-grid">
+          <span class="key-combo"><kbd>←</kbd> / <kbd>Z</kbd></span><span>Left Flipper</span>
+          <span class="key-combo"><kbd>→</kbd> / <kbd>/</kbd></span><span>Right Flipper</span>
+          <span class="key-combo"><kbd>SPACE</kbd></span><span>Hold &amp; Launch</span>
+          <span class="key-combo"><kbd>↑</kbd> / <kbd>X</kbd></span><span>Table Nudge</span>
+          <span class="key-combo"><kbd>P</kbd> / <kbd>M</kbd></span><span>Pause / Sound</span>
+        </div>
+      </section>
+    </aside>
+
+    <main id="playfield-stage" class="playfield-stage">
+      <div class="cabinet-bezel">
+        <canvas id="pinball-canvas" width="540" height="780" aria-label="Astral Foundry Pinball Playfield"></canvas>
+      </div>
+    </main>
+
+    <aside id="right-panel" class="side-panel right-panel" aria-label="Scoreboard and Controls">
+      <section class="dmd-bezel">
+        <div class="dmd-screen">
+          <div class="dmd-header-row">
+            <span id="dmd-mode" class="dmd-tag">STANDARD PLAY</span>
+            <span id="dmd-ball" class="dmd-ball">BALL 1 / 3</span>
+          </div>
+          <div id="dmd-score" class="dmd-score">000,000</div>
+          <div id="dmd-banner" class="dmd-banner">PULL PLUNGER FOR SKILL SHOT</div>
+          <div class="dmd-stats-row">
+            <div class="dmd-stat">
+              <span class="dmd-stat-label">MULT</span>
+              <span id="dmd-mult" class="dmd-stat-val">1X</span>
+            </div>
+            <div class="dmd-stat">
+              <span class="dmd-stat-label">COMBO</span>
+              <span id="dmd-combo" class="dmd-stat-val">0</span>
+            </div>
+            <div class="dmd-stat">
+              <span class="dmd-stat-label">LOCK</span>
+              <span id="dmd-lock" class="dmd-stat-val">0/3</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card leaderboard-card">
+        <h2 class="panel-heading">HALL OF ASTRONOMERS</h2>
+        <ol id="highscore-list" class="highscore-list"></ol>
+      </section>
+
+      <section class="panel-card action-pad">
+        <h2 class="panel-heading">ARCADE DECK</h2>
+        <div class="deck-row">
+          <button id="btn-left-flip" class="deck-btn flipper-btn" type="button">◄ LEFT</button>
+          <button id="btn-right-flip" class="deck-btn flipper-btn" type="button">RIGHT ►</button>
+        </div>
+        <div class="deck-row">
+          <button id="btn-launch" class="deck-btn launch-btn" type="button">HOLD TO LAUNCH</button>
+          <button id="btn-nudge" class="deck-btn nudge-btn" type="button">NUDGE</button>
+        </div>
+        <div class="deck-row deck-row-small">
+          <button id="btn-sound" class="deck-btn util-btn" type="button">SFX: ON</button>
+          <button id="btn-new-game" class="deck-btn util-btn" type="button">NEW GAME</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
