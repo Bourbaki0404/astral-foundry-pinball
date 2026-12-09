@@ -13,6 +13,7 @@ export function createBall(x, y, vx = 0, vy = 0) {
   return {
     x,
     y,
+    z: 0,
     vx,
     vy,
     radius: 11,
@@ -25,7 +26,7 @@ export function createBall(x, y, vx = 0, vy = 0) {
   };
 }
 
-/** Sample a polyline at normalized parameter t in [0, 1]. */
+/** Sample a 3D polyline at normalized parameter t in [0, 1]. */
 function samplePath(pts, t) {
   const segCount = pts.length - 1;
   const scaled = Math.max(0, Math.min(1, t)) * segCount;
@@ -36,6 +37,7 @@ function samplePath(pts, t) {
   return {
     x: a.x + (b.x - a.x) * localT,
     y: a.y + (b.y - a.y) * localT,
+    z: (a.z || 0) + ((b.z || 0) - (a.z || 0)) * localT,
   };
 }
 
@@ -170,7 +172,7 @@ export function stepPhysics(state, dt, callbacks) {
     }
   }
 
-  // Decay visual flashes & cooldowns
+  // Decay visual flashes, boss shield rotation & cooldowns
   for (const b of table.bumpers) b.flash = Math.max(0, b.flash - dt * 4.5);
   for (const s of table.slingshots) s.flash = Math.max(0, s.flash - dt * 5.0);
   for (const r of table.ramps) r.flash = Math.max(0, r.flash - dt * 2.2);
@@ -178,6 +180,10 @@ export function stepPhysics(state, dt, callbacks) {
   for (const ro of table.rollovers) ro.cooldown = Math.max(0, ro.cooldown - dt);
   table.lockSaucer.flash = Math.max(0, table.lockSaucer.flash - dt * 3.0);
   table.kickback.flash = Math.max(0, table.kickback.flash - dt * 3.0);
+  if (table.reactorBoss) {
+    table.reactorBoss.flash = Math.max(0, table.reactorBoss.flash - dt * 4.0);
+    table.reactorBoss.shieldAngle += dt * (table.reactorBoss.meltdownActive ? 3.8 : 1.4);
+  }
 
   // Spinner inertia
   if (table.spinner.spinRate > 0.1) {
@@ -225,6 +231,7 @@ export function stepPhysics(state, dt, callbacks) {
             const endPt = ramp.path[ramp.path.length - 1];
             ball.x = endPt.x;
             ball.y = endPt.y;
+            ball.z = 0;
             ball.vx = ramp.exitVel.x;
             ball.vy = ramp.exitVel.y;
             ball.elevated = false;
@@ -236,6 +243,7 @@ export function stepPhysics(state, dt, callbacks) {
             ball.vy = (p.y - ball.y) / subDt;
             ball.x = p.x;
             ball.y = p.y;
+            ball.z = p.z;
           }
         }
         continue;
@@ -327,6 +335,27 @@ export function stepPhysics(state, dt, callbacks) {
           ball.vy = ny * kick;
           bumper.flash = 1.0;
           callbacks.onBumperHit?.(ball, bumper);
+        }
+      }
+
+      // 5b. Central 3D Mechanical Reactor Boss
+      const boss = table.reactorBoss;
+      if (boss) {
+        const dx = ball.x - boss.x;
+        const dy = ball.y - boss.y;
+        const minDist = ball.radius + boss.radius;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < minDist * minDist && distSq > 1e-9) {
+          const dist = Math.sqrt(distSq);
+          const nx = dx / dist;
+          const ny = dy / dist;
+          ball.x = boss.x + nx * minDist;
+          ball.y = boss.y + ny * minDist;
+          const kick = boss.impulse + Math.random() * 55;
+          ball.vx = nx * kick;
+          ball.vy = ny * kick;
+          boss.flash = 1.0;
+          callbacks.onBossHit?.(ball, boss);
         }
       }
 
@@ -451,7 +480,7 @@ export function stepPhysics(state, dt, callbacks) {
   // Record ball motion trails & check drain
   for (let i = balls.length - 1; i >= 0; i--) {
     const ball = balls[i];
-    ball.trail.unshift({ x: ball.x, y: ball.y, elevated: ball.elevated });
+    ball.trail.unshift({ x: ball.x, y: ball.y, z: ball.z || 0, elevated: ball.elevated });
     if (ball.trail.length > 14) ball.trail.pop();
 
     if (ball.y > table.drainY && !ball.inShooterLane) {

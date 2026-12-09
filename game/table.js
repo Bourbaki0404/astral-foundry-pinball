@@ -1,14 +1,13 @@
 /**
- * table.js — Complete playfield geometry and layout for ASTRAL FOUNDRY.
- * Coordinate system: 540 x 780 logical units.
- * Main playfield spans x: [24 .. 476], plunger lane spans x: [484 .. 518].
+ * table.js — Complete playfield geometry & 3D toy layout for MAGMA REACTOR.
+ * Logical physics space: 540 x 780, projected into true 2.5D arcade perspective
+ * by renderer.js (with real z-height for 3D bumpers, wireform ramps, and boss).
  */
 
 export const TABLE_WIDTH = 540;
 export const TABLE_HEIGHT = 780;
 export const BALL_RADIUS = 11;
 
-/** Generate points along a circular arc from startAngle to endAngle (radians). */
 function arcPoints(cx, cy, radius, startAngle, endAngle, steps) {
   const pts = [];
   for (let i = 0; i <= steps; i++) {
@@ -19,7 +18,6 @@ function arcPoints(cx, cy, radius, startAngle, endAngle, steps) {
   return pts;
 }
 
-/** Convert a polyline of {x, y} points into collision segments. */
 function polylineToSegments(pts, restitution = 0.55, kind = 'wall') {
   const segs = [];
   for (let i = 0; i < pts.length - 1; i++) {
@@ -36,10 +34,7 @@ function polylineToSegments(pts, restitution = 0.55, kind = 'wall') {
 }
 
 export function createTableLayout() {
-  // 1. Outer cabinet arch and perimeter walls
-  // Top arch sweeps from right plunger lane outer wall (x=518, y=220) over the top to left wall (x=24, y=220)
   const topArch = arcPoints(271, 210, 247, 0, -Math.PI, 28);
-  // Adjust endpoints to align cleanly with x=518 and x=24
   topArch[0] = { x: 518, y: 210 };
   topArch[topArch.length - 1] = { x: 24, y: 210 };
 
@@ -56,8 +51,6 @@ export function createTableLayout() {
     { x: 482, y: 748 },
   ];
 
-  // Divider between main playfield (x<=476) and shooter lane (x>=484)
-  // Opens at y=166 so launched ball enters the top arch smoothly
   const shooterDivider = [
     { x: 482, y: 748 },
     { x: 482, y: 215 },
@@ -65,7 +58,6 @@ export function createTableLayout() {
     { x: 458, y: 162 },
   ];
 
-  // Right playfield apron leading down to center drain
   const rightPlayfieldWall = [
     { x: 476, y: 220 },
     { x: 476, y: 635 },
@@ -73,20 +65,17 @@ export function createTableLayout() {
     { x: 338, y: 778 },
   ];
 
-  // Inner upper arch guide on left to funnel balls from shooter orbit into A-S-T lanes
   const upperLeftDeflector = [
     { x: 58, y: 170 },
     { x: 82, y: 118 },
     { x: 132, y: 80 },
   ];
 
-  // Top rollover lane dividers (creating 3 lanes: A, S, T at y=108..154)
   const rolloverDividers = [
-    [{ x: 212, y: 98 }, { x: 212, y: 150 }],
-    [{ x: 274, y: 98 }, { x: 274, y: 150 }],
+    [{ x: 212, y: 92 }, { x: 212, y: 144 }],
+    [{ x: 274, y: 92 }, { x: 274, y: 144 }],
   ];
 
-  // Left and right inlane/outlane divider rails leading directly onto flippers
   const leftInlaneRail = [
     { x: 64, y: 516 },
     { x: 64, y: 604 },
@@ -99,7 +88,6 @@ export function createTableLayout() {
     { x: 346, y: 658 },
   ];
 
-  // Upper mid-playfield guide walls (flanking drop targets & orbit entrances)
   const leftOrbitGuide = [
     { x: 56, y: 268 },
     { x: 86, y: 318 },
@@ -112,7 +100,6 @@ export function createTableLayout() {
     { x: 416, y: 392 },
   ];
 
-  // Slingshot passive backs (the active hypotenuse faces the center of the table)
   const leftSlingshotBack = [
     { x: 98, y: 520 },
     { x: 98, y: 590 },
@@ -141,7 +128,6 @@ export function createTableLayout() {
     ...polylineToSegments(rightSlingshotBack, 0.55, 'slingshot-body'),
   ];
 
-  // One-way gate at top of shooter lane: lets ball exit plunger upward/left, blocks re-entry
   const oneWayGate = {
     x1: 458,
     y1: 162,
@@ -151,11 +137,11 @@ export function createTableLayout() {
     allowNormalY: -0.94,
   };
 
-  // Dual chrome-and-gold flippers
+  // Dual Main Flippers + 3rd Upper-Right Cross-Shot Flipper!
   const flippers = [
     {
       id: 'left',
-      side: -1,
+      control: 'left',
       pivotX: 154,
       pivotY: 664,
       length: 78,
@@ -170,7 +156,7 @@ export function createTableLayout() {
     },
     {
       id: 'right',
-      side: 1,
+      control: 'right',
       pivotX: 346,
       pivotY: 664,
       length: 78,
@@ -183,49 +169,80 @@ export function createTableLayout() {
       angularVelocity: 0,
       pressed: false,
     },
+    {
+      id: 'upper-right',
+      control: 'right',
+      pivotX: 430,
+      pivotY: 438,
+      length: 56,
+      baseRadius: 9,
+      tipRadius: 6,
+      restAngle: Math.PI - 0.54,
+      activeAngle: Math.PI + 0.44,
+      angle: Math.PI - 0.54,
+      prevAngle: Math.PI - 0.54,
+      angularVelocity: 0,
+      pressed: false,
+    },
   ];
 
-  // 3 Celestial Pop Bumpers in triangular cluster
+  // Central 3D Mechanical Boss Toy: MAGMA CORE REACTOR
+  const reactorBoss = {
+    x: 250,
+    y: 348,
+    radius: 36,
+    hp: 5,
+    maxHp: 5,
+    shieldAngle: 0,
+    flash: 0,
+    impulse: 520,
+    points: 2000,
+    meltdownActive: false,
+  };
+
+  // 3 Sculpted 3D-Extruded Pop Bumpers above the Reactor
   const bumpers = [
     {
-      id: 'bumper-sol',
-      label: 'SOL',
-      x: 202,
-      y: 234,
-      radius: 26,
-      impulse: 560,
-      points: 750,
-      color: '#ff9c2a',
-      glow: '#ffd670',
+      id: 'bumper-ignite',
+      label: 'IGNITE',
+      x: 186,
+      y: 222,
+      radius: 25,
+      height: 22,
+      impulse: 570,
+      points: 800,
+      color: '#ff551a',
+      glow: '#ffe27a',
       flash: 0,
     },
     {
-      id: 'bumper-nova',
-      label: 'NOVA',
-      x: 298,
-      y: 234,
-      radius: 26,
-      impulse: 560,
-      points: 750,
-      color: '#38e8ff',
-      glow: '#b4f8ff',
+      id: 'bumper-surge',
+      label: 'SURGE',
+      x: 314,
+      y: 222,
+      radius: 25,
+      height: 22,
+      impulse: 570,
+      points: 800,
+      color: '#1cf0ff',
+      glow: '#c8fbff',
       flash: 0,
     },
     {
-      id: 'bumper-pulse',
-      label: 'FLUX',
+      id: 'bumper-blast',
+      label: 'BLAST',
       x: 250,
-      y: 306,
-      radius: 27,
+      y: 266,
+      radius: 24,
+      height: 24,
       impulse: 600,
       points: 1000,
-      color: '#ff4fd8',
-      glow: '#ffb6ef',
+      color: '#ffae2b',
+      glow: '#fff3b8',
       flash: 0,
     },
   ];
 
-  // 2 Active Slingshot Kicker edges
   const slingshots = [
     {
       id: 'sling-left',
@@ -236,7 +253,7 @@ export function createTableLayout() {
       normalX: 0.87,
       normalY: -0.49,
       impulse: 520,
-      points: 400,
+      points: 450,
       flash: 0,
     },
     {
@@ -248,77 +265,76 @@ export function createTableLayout() {
       normalX: -0.87,
       normalY: -0.49,
       impulse: 520,
-      points: 400,
+      points: 450,
       flash: 0,
     },
   ];
 
-  // 2 Elevated Translucent Scoring Ramps with smooth spline paths & return to inlanes
+  // Twin Elevated 3D Chrome-Wireform & Translucent Neon Ramps (with z-elevation!)
   const ramps = [
     {
-      id: 'ramp-solar',
-      name: 'SOLAR FLARE RAMP',
-      color: '#ffaa2c',
-      glowColor: 'rgba(255, 176, 52, 0.55)',
-      entry: { x: 118, y: 274, radius: 22, minVy: -110 },
-      points: 3500,
+      id: 'ramp-lava',
+      name: 'LAVA LOOP RAMP',
+      color: '#ff6e1c',
+      railColor: '#ffe27a',
+      entry: { x: 118, y: 274, radius: 23, minVy: -110 },
+      points: 4000,
       width: 28,
       flash: 0,
       path: [
-        { x: 118, y: 274 },
-        { x: 102, y: 204 },
-        { x: 106, y: 138 },
-        { x: 128, y: 92 },
-        { x: 96, y: 82 },
-        { x: 64, y: 118 },
-        { x: 46, y: 204 },
-        { x: 46, y: 416 },
-        { x: 82, y: 538 },
+        { x: 118, y: 274, z: 4 },
+        { x: 102, y: 204, z: 24 },
+        { x: 104, y: 136, z: 36 },
+        { x: 128, y: 88, z: 42 },
+        { x: 94, y: 78, z: 44 },
+        { x: 60, y: 118, z: 38 },
+        { x: 46, y: 206, z: 30 },
+        { x: 46, y: 416, z: 18 },
+        { x: 82, y: 538, z: 2 },
       ],
-      exitVel: { x: 20, y: 230 },
+      exitVel: { x: 20, y: 235 },
     },
     {
-      id: 'ramp-nebula',
-      name: 'NEBULA FORGE RAMP',
-      color: '#38e8ff',
-      glowColor: 'rgba(56, 232, 255, 0.55)',
-      entry: { x: 382, y: 274, radius: 22, minVy: -110 },
-      points: 3500,
+      id: 'ramp-cryo',
+      name: 'CRYO TURBINE RAMP',
+      color: '#1cf0ff',
+      railColor: '#c8fbff',
+      entry: { x: 382, y: 274, radius: 23, minVy: -110 },
+      points: 4000,
       width: 28,
       flash: 0,
       path: [
-        { x: 382, y: 274 },
-        { x: 398, y: 204 },
-        { x: 394, y: 138 },
-        { x: 372, y: 92 },
-        { x: 404, y: 82 },
-        { x: 436, y: 118 },
-        { x: 454, y: 204 },
-        { x: 454, y: 416 },
-        { x: 418, y: 538 },
+        { x: 382, y: 274, z: 4 },
+        { x: 398, y: 204, z: 24 },
+        { x: 396, y: 136, z: 36 },
+        { x: 372, y: 88, z: 42 },
+        { x: 406, y: 78, z: 44 },
+        { x: 440, y: 118, z: 38 },
+        { x: 454, y: 206, z: 30 },
+        { x: 454, y: 416, z: 18 },
+        { x: 418, y: 538, z: 2 },
       ],
-      exitVel: { x: -20, y: 230 },
+      exitVel: { x: -20, y: 235 },
     },
   ];
 
-  // 6 Recessed Crystal Drop Targets (3 on left bank, 3 on right bank)
+  // 6 Recessed 3D Thermal Drop Targets
   const dropTargets = [
-    { id: 'dt-l1', bank: 'left', x1: 90, y1: 330, x2: 90, y2: 352, normalX: 1, normalY: 0, down: false, flash: 0, points: 1200 },
-    { id: 'dt-l2', bank: 'left', x1: 90, y1: 358, x2: 90, y2: 380, normalX: 1, normalY: 0, down: false, flash: 0, points: 1200 },
-    { id: 'dt-l3', bank: 'left', x1: 90, y1: 386, x2: 90, y2: 408, normalX: 1, normalY: 0, down: false, flash: 0, points: 1200 },
-    { id: 'dt-r1', bank: 'right', x1: 412, y1: 330, x2: 412, y2: 352, normalX: -1, normalY: 0, down: false, flash: 0, points: 1200 },
-    { id: 'dt-r2', bank: 'right', x1: 412, y1: 358, x2: 412, y2: 380, normalX: -1, normalY: 0, down: false, flash: 0, points: 1200 },
-    { id: 'dt-r3', bank: 'right', x1: 412, y1: 386, x2: 412, y2: 408, normalX: -1, normalY: 0, down: false, flash: 0, points: 1200 },
+    { id: 'dt-l1', bank: 'left', x1: 90, y1: 330, x2: 90, y2: 352, normalX: 1, normalY: 0, down: false, flash: 0, points: 1250 },
+    { id: 'dt-l2', bank: 'left', x1: 90, y1: 358, x2: 90, y2: 380, normalX: 1, normalY: 0, down: false, flash: 0, points: 1250 },
+    { id: 'dt-l3', bank: 'left', x1: 90, y1: 386, x2: 90, y2: 408, normalX: 1, normalY: 0, down: false, flash: 0, points: 1250 },
+    { id: 'dt-r1', bank: 'right', x1: 412, y1: 330, x2: 412, y2: 352, normalX: -1, normalY: 0, down: false, flash: 0, points: 1250 },
+    { id: 'dt-r2', bank: 'right', x1: 412, y1: 358, x2: 412, y2: 380, normalX: -1, normalY: 0, down: false, flash: 0, points: 1250 },
+    { id: 'dt-r3', bank: 'right', x1: 412, y1: 386, x2: 412, y2: 408, normalX: -1, normalY: 0, down: false, flash: 0, points: 1250 },
   ];
 
-  // Top A-S-T Rollover Lanes
+  // Top M-A-G Rollover Lanes
   const rollovers = [
-    { id: 'roll-a', letter: 'A', x: 182, y: 124, radius: 15, lit: false, cooldown: 0 },
-    { id: 'roll-s', letter: 'S', x: 243, y: 124, radius: 15, lit: false, cooldown: 0 },
-    { id: 'roll-t', letter: 'T', x: 304, y: 124, radius: 15, lit: false, cooldown: 0 },
+    { id: 'roll-m', letter: 'M', x: 182, y: 118, radius: 15, lit: false, cooldown: 0 },
+    { id: 'roll-a', letter: 'A', x: 243, y: 118, radius: 15, lit: false, cooldown: 0 },
+    { id: 'roll-g', letter: 'G', x: 304, y: 118, radius: 15, lit: false, cooldown: 0 },
   ];
 
-  // Left Orbit Spinner
   const spinner = {
     x: 72,
     y: 230,
@@ -326,22 +342,20 @@ export function createTableLayout() {
     angle: 0,
     spinRate: 0,
     accumulatedSpins: 0,
-    pointsPerSpin: 250,
+    pointsPerSpin: 300,
   };
 
-  // Eclipse Core Multiball Lock Saucer (upper-center-left target pocket)
   const lockSaucer = {
-    x: 152,
-    y: 182,
+    x: 146,
+    y: 174,
     radius: 17,
     holdTimer: 0,
     heldBall: null,
-    ejectVx: 140,
+    ejectVx: 145,
     ejectVy: 340,
     flash: 0,
   };
 
-  // Left Outlane Kickback Laser Saver
   const kickback = {
     x: 44,
     y: 626,
@@ -350,15 +364,6 @@ export function createTableLayout() {
     flash: 0,
   };
 
-  // Skill shot target zone in upper arch / top rollovers
-  const skillShot = {
-    x: 243,
-    y: 124,
-    active: false,
-    timer: 0,
-  };
-
-  // Plunger mechanism in shooter lane
   const plunger = {
     x: 500,
     restY: 688,
@@ -368,14 +373,13 @@ export function createTableLayout() {
     springVel: 0,
   };
 
-  // Decorative brass posts (small rubberized pins)
   const posts = [
     { x: 64, y: 516, radius: 6 },
     { x: 436, y: 516, radius: 6 },
-    { x: 212, y: 98, radius: 5 },
-    { x: 274, y: 98, radius: 5 },
-    { x: 212, y: 150, radius: 5 },
-    { x: 274, y: 150, radius: 5 },
+    { x: 212, y: 92, radius: 5 },
+    { x: 274, y: 92, radius: 5 },
+    { x: 212, y: 144, radius: 5 },
+    { x: 274, y: 144, radius: 5 },
     { x: 98, y: 520, radius: 6 },
     { x: 402, y: 520, radius: 6 },
     { x: 156, y: 622, radius: 6 },
@@ -390,6 +394,7 @@ export function createTableLayout() {
     topArch,
     oneWayGate,
     flippers,
+    reactorBoss,
     bumpers,
     slingshots,
     ramps,
@@ -398,7 +403,6 @@ export function createTableLayout() {
     spinner,
     lockSaucer,
     kickback,
-    skillShot,
     plunger,
     posts,
     drainY: 774,

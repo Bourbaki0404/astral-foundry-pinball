@@ -29,6 +29,9 @@ const ui = {
   dmdMult: document.getElementById('dmd-mult'),
   dmdCombo: document.getElementById('dmd-combo'),
   dmdLock: document.getElementById('dmd-lock'),
+  bossPhaseTag: document.getElementById('boss-phase-tag'),
+  bossHpFill: document.getElementById('boss-hp-fill'),
+  bossHpText: document.getElementById('boss-hp-text'),
   highscoreList: document.getElementById('highscore-list'),
   missionRollover: document.getElementById('mission-rollover'),
   missionRolloverProg: document.getElementById('mission-rollover-prog'),
@@ -160,6 +163,30 @@ const physicsCallbacks = {
     awardPoints(state.missions, bumper.points, '', bumper.x, bumper.y - 24, addPopup, bumper.glow);
     addShockwave(bumper.x, bumper.y, bumper.color, 64);
     spawnSparks(bumper.x, bumper.y, bumper.glow, 14);
+  },
+
+  onBossHit(ball, boss) {
+    if (!boss.meltdownActive) {
+      state.missions.bossHp = Math.max(0, state.missions.bossHp - 1);
+      boss.hp = state.missions.bossHp;
+      audio.playBossHit(state.missions.bossHp === 0);
+      addShockwave(boss.x, boss.y, '#ff551a', 82);
+      spawnSparks(boss.x, boss.y, '#ffe27a', 18);
+      if (state.missions.bossHp === 0) {
+        boss.meltdownActive = true;
+        state.missions.bossDefeats += 1;
+        awardPoints(state.missions, 25000, 'CORE MELTDOWN!', boss.x, boss.y - 36, addPopup, '#1cf0ff');
+        triggerMultiball();
+      } else {
+        awardPoints(state.missions, boss.points, `CORE HIT (${state.missions.bossHp} LEFT)`, boss.x, boss.y - 34, addPopup, '#ffe27a');
+        setBanner(state.missions, `REACTOR SHIELD HIT — ${state.missions.bossHp} HITS TO MELTDOWN!`, 2.6);
+      }
+    } else {
+      audio.playBossHit(true);
+      awardPoints(state.missions, 10000, 'MELTDOWN JACKPOT!', boss.x, boss.y - 36, addPopup, '#1cf0ff');
+      addShockwave(boss.x, boss.y, '#1cf0ff', 92);
+      spawnSparks(boss.x, boss.y, '#1cf0ff', 18);
+    }
   },
 
   onSlingshotHit(ball, sling) {
@@ -317,15 +344,18 @@ const physicsCallbacks = {
 };
 
 function setFlipper(side, pressed) {
-  const flipper = state.table.flippers.find((f) => f.id === side);
-  if (!flipper) return;
-  if (pressed && !flipper.pressed) {
+  const matched = state.table.flippers.filter((f) => (f.control || f.id) === side);
+  if (matched.length === 0) return;
+  const wasPressed = matched[0].pressed;
+  if (pressed && !wasPressed) {
     if (!state.tilted && state.phase === 'playing') {
       audio.playFlipper(true);
       shiftRolloverLanes(state.table.rollovers, side === 'left' ? -1 : 1);
     }
   }
-  flipper.pressed = pressed;
+  for (const f of matched) {
+    f.pressed = pressed;
+  }
   const btn = side === 'left' ? ui.btnLeft : ui.btnRight;
   btn.classList.toggle('pressed', pressed);
 }
@@ -359,6 +389,14 @@ function syncHud() {
   ui.dmdMult.textContent = `${m.multiplier}X`;
   ui.dmdCombo.textContent = `${m.comboCount}`;
   ui.dmdLock.textContent = `${m.locksCollected}/3`;
+
+  if (ui.bossHpFill && ui.bossHpText && ui.bossPhaseTag) {
+    const pct = Math.max(0, Math.min(100, (m.bossHp / m.bossMaxHp) * 100));
+    ui.bossHpFill.style.width = `${m.multiballActive ? 100 : pct}%`;
+    ui.bossHpText.textContent = m.multiballActive ? 'MELTDOWN ACTIVE!' : `${m.bossHp} / ${m.bossMaxHp} HITS`;
+    ui.bossPhaseTag.textContent = m.multiballActive ? 'MELTDOWN' : m.bossHp <= 2 ? 'CRITICAL' : 'SHIELDED';
+    ui.bossPhaseTag.classList.toggle('meltdown', m.multiballActive);
+  }
 
   const litRoll = state.table.rollovers.filter((r) => r.lit).length;
   ui.missionRolloverProg.textContent = `${litRoll}/3`;

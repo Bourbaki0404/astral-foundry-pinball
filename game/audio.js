@@ -178,6 +178,30 @@ export class PinballAudio {
     osc.stop(now + 0.17);
   }
 
+  playBossHit(meltdown = false) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    sub.type = 'sine';
+    osc.frequency.setValueAtTime(meltdown ? 640 : 280, now);
+    osc.frequency.exponentialRampToValueAtTime(meltdown ? 140 : 110, now + 0.22);
+    sub.frequency.setValueAtTime(92, now);
+    sub.frequency.exponentialRampToValueAtTime(42, now + 0.24);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.connect(gain);
+    sub.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    sub.start(now);
+    osc.stop(now + 0.26);
+    sub.stop(now + 0.26);
+  }
+
   playDrain() {
     const ctx = this.ensureContext();
     if (!ctx) return;

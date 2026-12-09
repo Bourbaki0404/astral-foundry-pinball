@@ -1,27 +1,20 @@
-# ASTRAL FOUNDRY — Celestial Clockwork Pinball
+# MAGMA REACTOR — 2.5D Volcanic Forge Pinball
 
 [![make.fun · best-pinball-game-20261208-1600](https://make.fun/badge/best-pinball-game-20261208-1600.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![rank](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![reward](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 
-**ASTRAL FOUNDRY** is an original, 100% offline HTML5 Canvas arcade pinball game built for make.fun's `best-pinball-game-20261208-1600` competition.
+**MAGMA REACTOR** is an original, 100% offline **2.5D HTML5 Canvas volcanic-forge arcade pinball game** built for make.fun's `best-pinball-game-20261208-1600` competition.
 
 ## Features
-- **Sub-stepped 2D Rigid-Body Pinball Physics (`game/physics.js`)**: 8-substep swept circle-segment & rotating tapered-flipper angular-velocity impulse physics, ball-to-ball multiball collisions, elevated spline ramp traversal, coiled spring plunger, and table nudge with tilt protection.
-- **Full Original Playfield (`game/table.js`)**: Dual chrome-and-gold flippers, 3 celestial pop bumpers (`SOL`, `NOVA`, `FLUX`), 2 active slingshots, 2 elevated translucent glass/neon ramps (`Solar Flare` & `Nebula Forge`), 6 crystal drop targets in 2 banks, top `A-S-T` flipper-shiftable rollover lanes, left-orbit spinner, Eclipse Core multiball lock saucer, left-outlane laser kickback, and center drain with Ball Save.
-- **Deep Pinball Ruleset (`game/missions.js`)**: `1X–8X` bonus multiplier ladder, escalating ramp combo chains, bank sweep kickback re-arming, 3-ball **Astral Multiball Frenzy** with 2x Jackpots, Skill Shot bonus, and `localStorage` Hall of Astronomers leaderboard.
-- **Procedural WebAudio Synth (`game/audio.js`)**: Offline mechanical solenoid flipper clicks, resonant bumper chimes, slingshot snaps, harmonic ramp sweeps, spinner ticks, and multiball fanfare.
-- **High-DPI Celestial Cabinet Renderer (`game/renderer.js`)**: Vector astrolabe & clockwork playfield art, dynamic insert LEDs, ball-under/ball-over elevated ramp depth layering, specular steel pinballs with comet trails, shockwave rings, sparks, floating score popups, and retro amber DMD scoreboard.
+- **True 2.5D Perspective Renderer (`game/renderer.js`)**: Projects logical playfield coordinates and 3D elevation (`z`) into an angled arcade pinball cabinet with 3D metallic sidewalls, chrome lockdown bar, diagonal glass reflection sheen, sculpted 3D-extruded pop bumpers, and separated ball drop shadows when climbing elevated ramps.
+- **Central 3D Mechanical Boss & 3-Flipper Layout (`game/table.js`)**: Smash the rotating armored **Magma Core Reactor Boss** (5-hit shield -> **Core Meltdown 3-Ball Multiball**), chain shots with the **3rd upper-right cross-shot flipper**, ride **twin 3D chrome-wireform & neon-glass ramps** (`Lava Loop` & `Cryo Turbine`) with cast shadows and support posts, sweep 6 thermal drop targets, spin the left-orbit spinner, and light `M-A-G` top rollovers.
+- **Sub-stepped Continuous 2D Rigid-Body Physics (`game/physics.js`)**: 8-substep swept circle-segment & rotating tapered-flipper angular-velocity impulse physics, ball-to-ball multiball collisions, 3D ramp spline elevation, coiled spring plunger, and table nudge with tilt protection.
+- **Deep Pinball Ruleset & Procedural WebAudio (`game/missions.js`, `game/audio.js`)**: `1X–8X` bonus multiplier ladder, Core Meltdown 3-ball multiball with 2x Jackpots, Skill Shot, Ball Save, laser kickback, `localStorage` high scores, and 100% offline procedural WebAudio SFX.
 
 ## Controls
-- **Left Flipper**: `←`, `Z`, `Left Shift`, or on-screen `◄ LEFT`
-- **Right Flipper**: `→`, `/`, `Right Shift`, or on-screen `RIGHT ►`
+- **Left Flipper**: `←`, `Z`, `Left Shift`, or `◄ LEFT`
+- **Right + 3rd Upper Flipper**: `→`, `/`, `Right Shift`, or `RIGHT ►`
 - **Plunger Launch**: Hold & release `Space` or `HOLD TO LAUNCH`
-- **Nudge Table**: `↑` or `X` (3 warnings trigger `TILT`)
-- **Pause / Mute**: `P` / `M`
-
-## Running Locally
-Serve `game/` with any static HTTP server (zero build step, zero external requests) or run:
-```bash
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-```
+- **Table Nudge**: `↑` or `X` (3 warnings trigger `TILT`)
+- **Pause / Audio**: `P` / `M`

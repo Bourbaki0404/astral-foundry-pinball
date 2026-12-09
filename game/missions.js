@@ -2,15 +2,15 @@
  * missions.js — Pinball ruleset, combos, multiball, multiplier ladder, and high scores.
  */
 
-const STORAGE_KEY = 'astral_foundry_highscores_v1';
+const STORAGE_KEY = 'magma_reactor_highscores_v2';
 const MULTIPLIER_STEPS = [1, 2, 3, 5, 8];
 
 const DEFAULT_HIGHSCORES = [
-  { name: 'SOLARIS', score: 185000 },
-  { name: 'ORION', score: 124500 },
-  { name: 'LYRA', score: 86200 },
-  { name: 'VULCAN', score: 54000 },
-  { name: 'NOVA', score: 32500 },
+  { name: 'VULCAN', score: 245000 },
+  { name: 'KRAKEN', score: 178500 },
+  { name: 'IGNIS', score: 126400 },
+  { name: 'CRYO-9', score: 84200 },
+  { name: 'FORGE', score: 48500 },
 ];
 
 export function loadHighScores() {
@@ -61,9 +61,12 @@ export function createMissionState() {
     skillShotReady: true,
     tiltWarnings: 0,
     tilted: false,
-    bannerText: 'PULL PLUNGER FOR SKILL SHOT',
+    bannerText: 'HOLD SPACE FOR SKILL SHOT',
     bannerTimer: 4.0,
-    modeTag: 'STANDARD PLAY',
+    modeTag: 'FORGE ACTIVE',
+    bossHp: 5,
+    bossMaxHp: 5,
+    bossDefeats: 0,
     highScores: loadHighScores(),
   };
 }
