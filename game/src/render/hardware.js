@@ -23,20 +23,6 @@ export function drawWidebodyPerspectiveCabinet(ctx, rules, time) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
 
-  // Subtle warm arcade bokeh lights in outer periphery
-  const bokeh = [
-    { x: 110, y: 240, r: 58, c: isStorm ? 'rgba(36,210,235,0.08)' : 'rgba(255,186,72,0.09)' },
-    { x: 1175, y: 290, r: 66, c: isStorm ? 'rgba(36,210,235,0.08)' : 'rgba(255,140,56,0.09)' },
-    { x: 95, y: 520, r: 44, c: isStorm ? 'rgba(224,62,45,0.06)' : 'rgba(255,214,120,0.07)' },
-    { x: 1185, y: 510, r: 48, c: isStorm ? 'rgba(255,190,64,0.07)' : 'rgba(28,184,207,0.07)' },
-  ];
-  for (const b of bokeh) {
-    ctx.fillStyle = b.c;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   // 2. Widebody Mahogany/Walnut Outer Cabinet Shell + 3D Inner Sidewalls
   const tl0 = projectCabinetPoint(12, 4, 0);
   const bl0 = projectCabinetPoint(12, 780, 0);
@@ -263,11 +249,21 @@ export function drawMechanicalBumpersAndTargets(ctx, table, rules, time) {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.restore();
-  const lsLbl = projectCabinetPoint(ls.x, ls.y + 27, 0);
-  ctx.fillStyle = rules.lightingMode === 'storm' ? '#c8fbff' : '#241610';
-  ctx.font = '900 10px "Trebuchet MS", sans-serif';
+  const lsLbl = projectCabinetPoint(ls.x - 2, ls.y - 24, 0);
+  ctx.save();
+  ctx.fillStyle = 'rgba(24, 14, 9, 0.85)';
+  ctx.beginPath();
+  ctx.roundRect(lsLbl.x - 28, lsLbl.y - 9, 56, 15, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd35c';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = '#ffe680';
+  ctx.font = '900 9.5px "Courier New", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(`LOCK ${rules.locksCollected}/3`, lsLbl.x, lsLbl.y);
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`LOCK ${rules.locksCollected}/3`, lsLbl.x, lsLbl.y - 1);
+  ctx.restore();
 
   // 3. Recessed 3D Pier Drop Target Banks
   for (const t of table.dropTargets) {

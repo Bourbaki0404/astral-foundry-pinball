@@ -279,7 +279,7 @@ export function buildBoardwalkGeometry() {
       { id: 'roll-n', letter: 'N', x: 318, y: 118, radius: 15, lit: false, cooldown: 0 },
     ],
     spinner: { x: 72, y: 230, width: 34, angle: 0, spinRate: 0, totalSpins: 0, pointsPerSpin: 300 },
-    lockSaucer: { x: 148, y: 174, radius: 17, holdTimer: 0, heldBall: null, ejectVx: 148, ejectVy: 345, flash: 0 },
+    lockSaucer: { x: 140, y: 158, radius: 16, holdTimer: 0, heldBall: null, ejectVx: 148, ejectVy: 345, flash: 0 },
     kickback: { x: 44, y: 626, radius: 16, armed: true, flash: 0 },
     plunger: { x: 520, restY: 688, maxPull: 56, pull: 0, pulling: false },
     posts: [

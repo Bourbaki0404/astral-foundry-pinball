@@ -87,32 +87,68 @@ export function paintBoardwalkCoastlineArt(ctx) {
   }
   ctx.restore();
 
-  // 2. Vintage Boardwalk Ferris Wheel & Pier Silhouette painted in warm sepia-teal ink
-  const fw = projectCabinetPoint(148, 412, 0);
+  // 2. Vintage Boardwalk Ferris Wheel & Wooden Pier Silhouette (vivid sunlit coral-gold-teal ink)
+  const fw = projectCabinetPoint(150, 418, 0);
   ctx.save();
   ctx.translate(fw.x, fw.y);
   ctx.scale(fw.s, fw.s * 0.9);
-  ctx.strokeStyle = 'rgba(18, 108, 128, 0.22)';
-  ctx.lineWidth = 2.4;
+  // Warm sunset aura behind Ferris wheel
+  const fwAura = ctx.createRadialGradient(0, 0, 8, 0, 0, 62);
+  fwAura.addColorStop(0, 'rgba(255, 198, 72, 0.32)');
+  fwAura.addColorStop(1, 'rgba(255, 198, 72, 0)');
+  ctx.fillStyle = fwAura;
   ctx.beginPath();
-  ctx.arc(0, 0, 52, 0, Math.PI * 2);
+  ctx.arc(0, 0, 62, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(18, 122, 146, 0.42)';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.arc(0, 0, 50, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(224, 68, 42, 0.36)';
+  ctx.lineWidth = 2.0;
   ctx.beginPath();
-  ctx.arc(0, 0, 38, 0, Math.PI * 2);
+  ctx.arc(0, 0, 36, 0, Math.PI * 2);
   ctx.stroke();
   for (let s = 0; s < 12; s++) {
     const a = (s / 12) * Math.PI * 2;
+    ctx.strokeStyle = 'rgba(168, 86, 26, 0.32)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(a) * 52, Math.sin(a) * 52);
+    ctx.lineTo(Math.cos(a) * 50, Math.sin(a) * 50);
     ctx.stroke();
+    // Painted vintage gondola cabins around wheel rim
+    ctx.fillStyle = s % 2 === 0 ? 'rgba(224, 62, 45, 0.55)' : 'rgba(18, 152, 178, 0.55)';
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * 50, Math.sin(a) * 50, 4.2, 0, Math.PI * 2);
+    ctx.fill();
   }
+  ctx.strokeStyle = 'rgba(110, 54, 18, 0.42)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(-26, 54);
   ctx.lineTo(0, 0);
   ctx.lineTo(26, 54);
   ctx.stroke();
   ctx.restore();
+
+  // Warm incandescent GI edge bulbs along wood playfield rails
+  const giBulbs = [
+    { x: 38, y: 290 }, { x: 38, y: 450 }, { x: 478, y: 290 }, { x: 478, y: 450 },
+    { x: 146, y: 690 }, { x: 368, y: 690 },
+  ];
+  for (const gb of giBulbs) {
+    const p = projectCabinetPoint(gb.x, gb.y, 0);
+    const g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 26 * p.s);
+    g.addColorStop(0, 'rgba(255, 244, 195, 0.55)');
+    g.addColorStop(1, 'rgba(255, 200, 90, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 26 * p.s, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // 3. Stylized Pacific Ocean Bay Medallion (Lower-Center Playfield)
   const med = projectCabinetPoint(258, 504, 0);
