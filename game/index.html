@@ -3,47 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAGMA REACTOR — 2.5D Volcanic Forge Pinball</title>
+  <title>PACIFIC GRAND '78 — Golden-Hour Boardwalk Pinball</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="cabinet-shell" class="cabinet-shell">
-    <aside id="left-panel" class="side-panel left-panel" aria-label="Cabinet Backglass and Reactor Status">
+    <aside id="left-panel" class="side-panel left-panel" aria-label="Backglass Marquee and Objectives">
       <div class="backglass-card">
         <div class="emblem-crest" aria-hidden="true">
-          <div class="crest-ring"></div>
-          <div class="crest-blades"></div>
-          <div class="crest-core"></div>
+          <div class="crest-sun"></div>
+          <div class="crest-wave"></div>
         </div>
-        <h1 class="game-title">MAGMA<br /><span>REACTOR</span></h1>
-        <p class="game-subtitle">2.5D VOLCANIC FORGE PINBALL</p>
+        <h1 class="game-title">PACIFIC<br /><span>GRAND '78</span></h1>
+        <p class="game-subtitle">BOARDWALK MECHANICAL PINBALL</p>
       </div>
 
       <section class="panel-card boss-card">
         <div class="boss-header">
-          <h2 class="panel-heading">REACTOR CORE BOSS</h2>
-          <span id="boss-phase-tag" class="boss-tag">SHIELDED</span>
+          <h2 class="panel-heading">LIGHTHOUSE BEACON</h2>
+          <span id="boss-phase-tag" class="boss-tag">ARMED</span>
         </div>
         <div class="boss-bar-track">
           <div id="boss-hp-fill" class="boss-bar-fill" style="width: 100%"></div>
         </div>
         <div class="boss-meta">
-          <span>CORE INTEGRITY</span>
+          <span>BEACON LOCKS</span>
           <span id="boss-hp-text">5 / 5 HITS</span>
         </div>
       </section>
 
       <section class="panel-card missions-card">
-        <h2 class="panel-heading">FORGE OBJECTIVES</h2>
+        <h2 class="panel-heading">BOARDWALK RULES</h2>
         <ul id="mission-list" class="mission-list">
           <li id="mission-rollover" class="mission-item">
             <span class="mission-led"></span>
-            <span class="mission-text">M-A-G Top Rollovers</span>
+            <span class="mission-text">S-U-N Top Lanes</span>
             <span id="mission-rollover-prog" class="mission-prog">0/3</span>
           </li>
           <li id="mission-targets" class="mission-item">
             <span class="mission-led"></span>
-            <span class="mission-text">Thermal Drop Banks</span>
+            <span class="mission-text">Pier Drop Targets</span>
             <span id="mission-targets-prog" class="mission-prog">0/6</span>
           </li>
           <li id="mission-ramps" class="mission-item">
@@ -53,7 +52,7 @@
           </li>
           <li id="mission-lock" class="mission-item">
             <span class="mission-led"></span>
-            <span class="mission-text">Meltdown Multiball</span>
+            <span class="mission-text">Harbor Multiball</span>
             <span id="mission-lock-prog" class="mission-prog">0/3</span>
           </li>
         </ul>
@@ -76,27 +75,27 @@
           <span class="key-combo"><kbd>←</kbd> / <kbd>Z</kbd></span><span>Left Flipper</span>
           <span class="key-combo"><kbd>→</kbd> / <kbd>/</kbd></span><span>Right + Upper</span>
           <span class="key-combo"><kbd>SPACE</kbd></span><span>Hold &amp; Launch</span>
-          <span class="key-combo"><kbd>↑</kbd> / <kbd>X</kbd></span><span>Table Nudge</span>
-          <span class="key-combo"><kbd>P</kbd> / <kbd>M</kbd></span><span>Pause / Audio</span>
+          <span class="key-combo"><kbd>↑</kbd> / <kbd>X</kbd></span><span>Nudge (Tilt Bob)</span>
+          <span class="key-combo"><kbd>P</kbd> / <kbd>M</kbd></span><span>Pause / Sound</span>
         </div>
       </section>
     </aside>
 
     <main id="playfield-stage" class="playfield-stage">
       <div class="cabinet-bezel">
-        <canvas id="pinball-canvas" width="640" height="780" aria-label="Magma Reactor 2.5D Pinball Playfield"></canvas>
+        <canvas id="pinball-canvas" width="640" height="780" aria-label="Pacific Grand 78 Pinball Playfield"></canvas>
       </div>
     </main>
 
-    <aside id="right-panel" class="side-panel right-panel" aria-label="DMD Scoreboard and Arcade Deck">
+    <aside id="right-panel" class="side-panel right-panel" aria-label="Amber DMD Scoreboard and Arcade Deck">
       <section class="dmd-bezel">
         <div class="dmd-screen">
           <div class="dmd-header-row">
-            <span id="dmd-mode" class="dmd-tag">FORGE ACTIVE</span>
+            <span id="dmd-mode" class="dmd-tag">BOARDWALK PLAY</span>
             <span id="dmd-ball" class="dmd-ball">BALL 1 / 3</span>
           </div>
           <div id="dmd-score" class="dmd-score">000,000</div>
-          <div id="dmd-banner" class="dmd-banner">HOLD SPACE FOR SKILL SHOT</div>
+          <div id="dmd-banner" class="dmd-banner">HOLD SPACE TO LAUNCH SKILL SHOT</div>
           <div class="dmd-stats-row">
             <div class="dmd-stat">
               <span class="dmd-stat-label">MULT</span>
@@ -107,20 +106,20 @@
               <span id="dmd-combo" class="dmd-stat-val">0</span>
             </div>
             <div class="dmd-stat">
-              <span class="dmd-stat-label">LOCK</span>
-              <span id="dmd-lock" class="dmd-stat-val">0/3</span>
+              <span class="dmd-stat-label">TILT</span>
+              <span id="dmd-tilt" class="dmd-stat-val">0/3</span>
             </div>
           </div>
         </div>
       </section>
 
       <section class="panel-card leaderboard-card">
-        <h2 class="panel-heading">HIGH SCORES</h2>
+        <h2 class="panel-heading">BOARDWALK CHAMPIONS</h2>
         <ol id="highscore-list" class="highscore-list"></ol>
       </section>
 
       <section class="panel-card action-pad">
-        <h2 class="panel-heading">ARCADE DECK</h2>
+        <h2 class="panel-heading">CABINET BUTTONS</h2>
         <div class="deck-row">
           <button id="btn-left-flip" class="deck-btn flipper-btn" type="button">◄ LEFT</button>
           <button id="btn-right-flip" class="deck-btn flipper-btn" type="button">RIGHT ►</button>

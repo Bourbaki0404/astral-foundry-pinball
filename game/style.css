@@ -1,19 +1,20 @@
-/* Magma Reactor — 2.5D Volcanic Forge Arcade Cabinet Stylesheet (100% offline) */
+/* Pacific Grand '78 — Golden-Hour Walnut & Chrome Boardwalk Arcade Stylesheet */
 
 :root {
-  --bg-obsidian: #0a0709;
-  --bg-panel: #171014;
-  --bg-panel-hi: #24181e;
-  --steel-dark: #3a353b;
-  --steel-mid: #8e868d;
-  --steel-bright: #e4dfe4;
-  --lava-hot: #ff551a;
-  --lava-amber: #ffae2b;
-  --lava-gold: #ffe27a;
-  --cryo-cyan: #1cf0ff;
-  --cryo-deep: #0b88a8;
-  --text-main: #f7f1ee;
-  --text-dim: #b4a2a0;
+  --walnut-dark: #2c1810;
+  --walnut-mid: #4a2819;
+  --walnut-light: #6d3d25;
+  --cream-panel: #fbf3e2;
+  --cream-edge: #e5d0aa;
+  --coral-red: #e03e2d;
+  --sunset-gold: #f5a623;
+  --ocean-teal: #128ca3;
+  --ocean-bright: #24c6dc;
+  --chrome-hi: #f4f6f8;
+  --chrome-mid: #9ea7b0;
+  --dmd-amber: #ffae2b;
+  --dmd-hot: #ffe27a;
+  --ink-dark: #241610;
 }
 
 * {
@@ -30,8 +31,8 @@ body {
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 35%, #2d1210 0%, #12090d 55%, #070406 100%);
-  color: var(--text-main);
+    radial-gradient(circle at 50% 18%, #6e3f24 0%, #3a1f14 48%, #1d0f0a 100%);
+  color: var(--ink-dark);
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
@@ -57,99 +58,102 @@ body {
   justify-content: space-between;
 }
 
+/* Vintage Illuminated Backglass Marquee */
 .backglass-card {
   position: relative;
   padding: 13px 12px 12px;
   border-radius: 14px;
   background:
-    radial-gradient(circle at 50% 0%, rgba(255, 110, 26, 0.36), transparent 64%),
-    linear-gradient(160deg, #2e1312 0%, #160c11 65%, #0f1c24 100%);
-  border: 2px solid var(--lava-amber);
+    radial-gradient(circle at 50% 0%, rgba(255, 224, 130, 0.45), transparent 62%),
+    linear-gradient(160deg, #128ca3 0%, #0b5a6e 56%, #1c3144 100%);
+  border: 3px solid #f4d078;
   box-shadow:
-    inset 0 0 24px rgba(255, 120, 32, 0.22),
-    0 8px 24px rgba(0, 0, 0, 0.65);
+    inset 0 0 18px rgba(255, 240, 190, 0.3),
+    0 8px 20px rgba(0, 0, 0, 0.48);
   text-align: center;
 }
 
 .emblem-crest {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   margin: 0 auto 6px;
   position: relative;
+  border-radius: 50%;
+  border: 2.5px solid #fff3cf;
+  background: linear-gradient(180deg, #ffb830 0%, #e03e2d 62%, #0e6f84 62%, #094554 100%);
+  box-shadow: 0 0 12px rgba(255, 198, 72, 0.65);
+  overflow: hidden;
 }
 
-.crest-ring {
+.crest-sun {
   position: absolute;
-  inset: 0;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  border: 2.5px solid var(--lava-gold);
-  box-shadow: 0 0 14px rgba(255, 130, 30, 0.75);
+  background: #fff5c8;
+  top: 7px;
+  left: 9.5px;
 }
 
-.crest-blades {
+.crest-wave {
   position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  border: 2px dashed var(--cryo-cyan);
-}
-
-.crest-core {
-  position: absolute;
-  inset: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 0%, var(--lava-gold) 42%, var(--lava-hot) 100%);
-  box-shadow: 0 0 16px var(--lava-hot);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 13px;
+  background: repeating-linear-gradient(90deg, #24c6dc 0 8px, #0d6c80 8px 16px);
 }
 
 .game-title {
-  font-size: 29px;
+  font-size: 28px;
   line-height: 0.94;
-  letter-spacing: 3px;
+  letter-spacing: 2.5px;
   font-weight: 900;
-  color: var(--lava-gold);
+  color: #fff6db;
   text-shadow:
-    0 2px 0 #7a2104,
-    0 0 18px rgba(255, 110, 26, 0.65);
+    0 2px 0 #9c2418,
+    0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .game-title span {
   font-size: 25px;
-  letter-spacing: 3.5px;
-  color: var(--cryo-cyan);
+  letter-spacing: 3px;
+  color: #ffd35c;
   text-shadow:
-    0 2px 0 #074458,
-    0 0 18px rgba(28, 240, 255, 0.65);
+    0 2px 0 #7a3e08,
+    0 0 14px rgba(255, 210, 90, 0.55);
 }
 
 .game-subtitle {
   margin-top: 5px;
   font-size: 9.5px;
-  letter-spacing: 2px;
-  color: #f4d6c8;
+  letter-spacing: 1.8px;
+  color: #dff7fa;
   font-weight: 800;
 }
 
+/* Tactile Warm-Cream & Brass Instruction Cards */
 .panel-card {
-  background: linear-gradient(180deg, var(--bg-panel-hi) 0%, var(--bg-panel) 100%);
-  border: 1.5px solid rgba(255, 150, 56, 0.45);
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c6 100%);
+  border: 2px solid #c79850;
   border-radius: 12px;
   padding: 10px 12px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 6px 18px rgba(0, 0, 0, 0.52);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 6px 16px rgba(0, 0, 0, 0.36);
 }
 
 .panel-heading {
   font-size: 11px;
-  letter-spacing: 1.8px;
-  color: var(--lava-gold);
+  letter-spacing: 1.7px;
+  color: #9c2a1c;
   margin-bottom: 7px;
   font-weight: 900;
-  border-bottom: 1px solid rgba(255, 150, 56, 0.25);
+  border-bottom: 1.5px solid rgba(156, 42, 28, 0.22);
   padding-bottom: 4px;
 }
 
-/* Reactor Boss HP Card */
+/* Lighthouse Beacon Bar */
 .boss-header {
   display: flex;
   justify-content: space-between;
@@ -169,22 +173,20 @@ body {
   font-weight: 900;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(255, 85, 26, 0.25);
-  border: 1px solid var(--lava-hot);
-  color: var(--lava-gold);
+  background: #e03e2d;
+  color: #fff8eb;
 }
 
 .boss-tag.meltdown {
-  background: rgba(28, 240, 255, 0.22);
-  border-color: var(--cryo-cyan);
+  background: #128ca3;
   color: #ffffff;
 }
 
 .boss-bar-track {
   width: 100%;
   height: 12px;
-  background: #0d080a;
-  border: 1px solid #59352b;
+  background: #3d2418;
+  border: 1.5px solid #9c6b32;
   border-radius: 6px;
   overflow: hidden;
   margin-bottom: 5px;
@@ -192,8 +194,7 @@ body {
 
 .boss-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #ff3800 0%, #ff9d1c 60%, #ffe680 100%);
-  box-shadow: 0 0 12px rgba(255, 100, 24, 0.8);
+  background: linear-gradient(90deg, #e03e2d 0%, #f5a623 55%, #ffe680 100%);
   transition: width 0.15s ease;
 }
 
@@ -202,8 +203,8 @@ body {
   justify-content: space-between;
   font-family: "Courier New", Consolas, monospace;
   font-size: 10.5px;
-  font-weight: 700;
-  color: #f0cfc4;
+  font-weight: 800;
+  color: #543220;
 }
 
 .mission-list {
@@ -219,37 +220,38 @@ body {
   align-items: center;
   gap: 7px;
   font-size: 12px;
-  color: #f0e4e0;
+  font-weight: 700;
+  color: #2f1a12;
   padding: 4px 6px;
   border-radius: 6px;
-  background: rgba(8, 5, 7, 0.56);
+  background: rgba(168, 126, 72, 0.16);
 }
 
 .mission-led {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #35272b;
-  border: 1px solid #695054;
+  background: #c7b08e;
+  border: 1.5px solid #7d5b34;
 }
 
 .mission-item.lit .mission-led {
-  background: var(--cryo-cyan);
-  border-color: #ffffff;
-  box-shadow: 0 0 10px var(--cryo-cyan);
+  background: #18b8cf;
+  border-color: #085466;
+  box-shadow: 0 0 8px rgba(24, 184, 207, 0.8);
 }
 
 .mission-item.complete .mission-led {
-  background: var(--lava-gold);
-  border-color: #ffffff;
-  box-shadow: 0 0 12px var(--lava-hot);
+  background: #e03e2d;
+  border-color: #7d150c;
+  box-shadow: 0 0 8px rgba(224, 62, 45, 0.8);
 }
 
 .mission-prog {
   font-family: "Courier New", Consolas, monospace;
-  font-weight: 800;
+  font-weight: 900;
   font-size: 11.5px;
-  color: var(--cryo-cyan);
+  color: #0e6f84;
 }
 
 .multiplier-ladder {
@@ -265,16 +267,16 @@ body {
   font-family: "Courier New", Consolas, monospace;
   font-weight: 900;
   font-size: 13px;
-  background: #120b0d;
-  border: 1px solid #453033;
-  color: #7d6264;
+  background: #e8d4b2;
+  border: 1.5px solid #b58c52;
+  color: #7a5834;
 }
 
 .mult-pip.active {
-  background: linear-gradient(180deg, #ffcf4d 0%, #e04d0c 100%);
-  border-color: #fff3c4;
-  color: #1c0702;
-  box-shadow: 0 0 12px rgba(255, 110, 26, 0.85);
+  background: linear-gradient(180deg, #ffba38 0%, #d93b26 100%);
+  border-color: #7d190c;
+  color: #fffaf0;
+  box-shadow: 0 2px 8px rgba(217, 59, 38, 0.45);
 }
 
 .controls-grid {
@@ -283,7 +285,8 @@ body {
   gap: 4px 9px;
   align-items: center;
   font-size: 11px;
-  color: var(--text-dim);
+  font-weight: 700;
+  color: #4d2e1e;
 }
 
 .key-combo {
@@ -296,15 +299,15 @@ body {
   display: inline-block;
   padding: 1.5px 5px;
   border-radius: 4px;
-  background: #2b1d22;
-  border: 1px solid #75585e;
-  color: #fff6f2;
+  background: #3d2217;
+  border: 1px solid #8a5b32;
+  color: #fff6e6;
   font-family: "Courier New", Consolas, monospace;
   font-size: 10.5px;
   font-weight: 800;
 }
 
-/* Center 2.5D Cabinet Bezel */
+/* Center Brushed-Chrome & Walnut Cabinet Bezel */
 .playfield-stage {
   height: 100%;
   display: flex;
@@ -313,13 +316,12 @@ body {
 }
 
 .cabinet-bezel {
-  padding: 7px;
+  padding: 8px;
   border-radius: 18px;
-  background: linear-gradient(145deg, #a49da3 0%, #2a2429 22%, #d8cfd4 48%, #261a1d 74%, #7c747a 100%);
+  background: linear-gradient(145deg, #f2f5f7 0%, #7d868f 22%, #ffffff 48%, #636b73 76%, #d2d8de 100%);
   box-shadow:
-    inset 0 0 0 2px rgba(255, 226, 122, 0.45),
-    0 20px 48px rgba(0, 0, 0, 0.85),
-    0 0 42px rgba(255, 92, 24, 0.24);
+    inset 0 0 0 2px #4a2819,
+    0 20px 44px rgba(0, 0, 0, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -328,31 +330,31 @@ body {
 #pinball-canvas {
   display: block;
   width: auto;
-  height: min(calc(100vh - 34px), 766px);
+  height: min(calc(100vh - 34px), 764px);
   aspect-ratio: 640 / 780;
-  border-radius: 12px;
-  background: #0d080a;
+  border-radius: 11px;
+  background: #2c1810;
 }
 
-/* Right Panel High-Contrast DMD */
+/* Right Panel Authentic Amber Dot-Matrix Display (DMD) */
 .dmd-bezel {
   padding: 7px;
   border-radius: 14px;
-  background: linear-gradient(160deg, #544b52, #181216 55%, #665860);
-  border: 2px solid var(--lava-amber);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68);
+  background: linear-gradient(160deg, #cfd6dc, #4c535a 55%, #e4e9ed);
+  border: 2.5px solid #4a2819;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
 }
 
 .dmd-screen {
   background:
-    radial-gradient(rgba(255, 130, 32, 0.1) 1px, transparent 1px),
-    linear-gradient(180deg, #160904 0%, #090402 100%);
+    radial-gradient(rgba(255, 168, 42, 0.12) 1px, transparent 1px),
+    linear-gradient(180deg, #1a0c04 0%, #0d0602 100%);
   background-size: 5px 5px, 100% 100%;
   border-radius: 8px;
-  border: 1.5px solid #6b3412;
+  border: 2px solid #6b3b14;
   padding: 12px 12px 10px;
   font-family: "Courier New", Consolas, monospace;
-  box-shadow: inset 0 0 24px rgba(255, 96, 16, 0.26);
+  box-shadow: inset 0 0 22px rgba(255, 130, 24, 0.25);
 }
 
 .dmd-header-row {
@@ -366,13 +368,13 @@ body {
 }
 
 .dmd-tag {
-  color: var(--cryo-cyan);
-  text-shadow: 0 0 10px rgba(28, 240, 255, 0.8);
+  color: #42e8ff;
+  text-shadow: 0 0 8px rgba(66, 232, 255, 0.75);
 }
 
 .dmd-ball {
-  color: var(--lava-gold);
-  text-shadow: 0 0 10px rgba(255, 156, 42, 0.8);
+  color: var(--dmd-hot);
+  text-shadow: 0 0 8px rgba(255, 174, 43, 0.8);
 }
 
 .dmd-score {
@@ -381,22 +383,22 @@ body {
   font-weight: 900;
   letter-spacing: 1.5px;
   text-align: right;
-  color: var(--lava-gold);
+  color: var(--dmd-hot);
   text-shadow:
-    0 0 14px rgba(255, 136, 28, 0.95),
-    0 0 28px rgba(255, 64, 12, 0.55);
+    0 0 14px rgba(255, 160, 32, 0.95),
+    0 0 26px rgba(255, 92, 12, 0.55);
   margin: 4px 0 7px;
 }
 
 .dmd-banner {
   min-height: 22px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.7px;
   text-align: center;
   color: #fff6dc;
-  background: rgba(255, 96, 20, 0.24);
-  border: 1px solid rgba(255, 156, 42, 0.55);
+  background: rgba(255, 136, 28, 0.24);
+  border: 1px solid rgba(255, 174, 43, 0.55);
   border-radius: 4px;
   padding: 3px 6px;
   margin-bottom: 9px;
@@ -412,8 +414,8 @@ body {
 }
 
 .dmd-stat {
-  background: rgba(255, 120, 32, 0.12);
-  border: 1px solid rgba(255, 156, 42, 0.32);
+  background: rgba(255, 148, 36, 0.14);
+  border: 1px solid rgba(255, 174, 43, 0.35);
   border-radius: 5px;
   padding: 4px 5px;
   text-align: center;
@@ -422,15 +424,15 @@ body {
 .dmd-stat-label {
   display: block;
   font-size: 9px;
-  color: #de9450;
+  color: #e69e54;
   letter-spacing: 1px;
 }
 
 .dmd-stat-val {
   font-size: 16px;
   font-weight: 900;
-  color: var(--lava-gold);
-  text-shadow: 0 0 8px rgba(255, 140, 32, 0.75);
+  color: var(--dmd-hot);
+  text-shadow: 0 0 8px rgba(255, 156, 36, 0.75);
 }
 
 .highscore-list {
@@ -447,14 +449,14 @@ body {
   justify-content: space-between;
   padding: 4px 7px;
   border-radius: 5px;
-  background: rgba(10, 6, 8, 0.62);
-  color: #ebd6ce;
+  background: rgba(168, 126, 72, 0.18);
+  color: #301b12;
+  font-weight: 700;
 }
 
 .highscore-row.highlight {
-  background: rgba(255, 120, 28, 0.24);
-  border: 1px solid rgba(255, 186, 66, 0.6);
-  color: var(--lava-gold);
+  background: #e03e2d;
+  color: #fffaf0;
   font-weight: 900;
 }
 
@@ -473,35 +475,43 @@ body {
 .deck-btn {
   padding: 10px 8px;
   border-radius: 8px;
-  border: 1.5px solid var(--lava-amber);
-  background: linear-gradient(180deg, #3b2429 0%, #1d1115 100%);
-  color: #fff4ef;
+  border: 2px solid #8a5b32;
+  background: linear-gradient(180deg, #189fb8 0%, #0d6375 100%);
+  color: #ffffff;
   font-weight: 900;
   font-size: 12px;
   letter-spacing: 1px;
   cursor: pointer;
-  transition: transform 0.06s ease, box-shadow 0.1s ease;
+  box-shadow: 0 3px 0 #073945;
+  transition: transform 0.06s ease;
 }
 
 .deck-btn:hover {
-  border-color: var(--lava-gold);
-  box-shadow: 0 0 12px rgba(255, 160, 56, 0.45);
+  filter: brightness(1.08);
 }
 
 .deck-btn:active,
 .deck-btn.pressed {
-  transform: translateY(1px);
-  background: linear-gradient(180deg, #1cf0ff 0%, #0b7ea0 100%);
-  color: #06141a;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #073945;
 }
 
 .launch-btn {
-  background: linear-gradient(180deg, #ff6d1c 0%, #a82807 100%);
-  border-color: var(--lava-gold);
-  color: #fff8e6;
+  background: linear-gradient(180deg, #f25a38 0%, #b82514 100%);
+  border-color: #7d180c;
+  box-shadow: 0 3px 0 #5e1108;
+}
+
+.nudge-btn {
+  background: linear-gradient(180deg, #f5b335 0%, #c77610 100%);
+  border-color: #7d4908;
+  color: #241004;
+  box-shadow: 0 3px 0 #5e3606;
 }
 
 .util-btn {
   padding: 7px 6px;
   font-size: 11px;
+  background: linear-gradient(180deg, #5e3824 0%, #3b2014 100%);
+  box-shadow: 0 2px 0 #1f100a;
 }

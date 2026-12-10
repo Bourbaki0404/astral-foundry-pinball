@@ -1,7 +1,7 @@
 /**
- * table.js — Complete playfield geometry & 3D toy layout for MAGMA REACTOR.
- * Logical physics space: 540 x 780, projected into true 2.5D arcade perspective
- * by renderer.js (with real z-height for 3D bumpers, wireform ramps, and boss).
+ * table.js — Complete playfield geometry & tactile mechanical toy layout
+ * for PACIFIC GRAND '78 (Golden-Hour Boardwalk Pinball).
+ * Logical space: 540 x 780, projected into 2.5D perspective with real z-height.
  */
 
 export const TABLE_WIDTH = 540;
@@ -137,7 +137,7 @@ export function createTableLayout() {
     allowNormalY: -0.94,
   };
 
-  // Dual Main Flippers + 3rd Upper-Right Cross-Shot Flipper!
+  // Dual Main Cream-and-Red Rubberized Flippers + 3rd Upper-Right Mini-Flipper
   const flippers = [
     {
       id: 'left',
@@ -186,11 +186,11 @@ export function createTableLayout() {
     },
   ];
 
-  // Central 3D Mechanical Boss Toy: MAGMA CORE REACTOR
+  // Central Mechanical Playfield Toy: GRAND LIGHTHOUSE BEACON
   const reactorBoss = {
     x: 250,
     y: 348,
-    radius: 36,
+    radius: 34,
     hp: 5,
     maxHp: 5,
     shieldAngle: 0,
@@ -200,44 +200,44 @@ export function createTableLayout() {
     meltdownActive: false,
   };
 
-  // 3 Sculpted 3D-Extruded Pop Bumpers above the Reactor
+  // 3 Classic Enamel & Chrome Mushroom Pop Bumpers
   const bumpers = [
     {
-      id: 'bumper-ignite',
-      label: 'IGNITE',
+      id: 'bumper-surf',
+      label: 'SURF',
       x: 186,
-      y: 222,
+      y: 220,
       radius: 25,
       height: 22,
       impulse: 570,
       points: 800,
-      color: '#ff551a',
-      glow: '#ffe27a',
+      color: '#e03e2d',
+      glow: '#ffd285',
       flash: 0,
     },
     {
-      id: 'bumper-surge',
-      label: 'SURGE',
+      id: 'bumper-wave',
+      label: 'WAVE',
       x: 314,
-      y: 222,
+      y: 220,
       radius: 25,
       height: 22,
       impulse: 570,
       points: 800,
-      color: '#1cf0ff',
-      glow: '#c8fbff',
+      color: '#1298b2',
+      glow: '#b4f6ff',
       flash: 0,
     },
     {
-      id: 'bumper-blast',
-      label: 'BLAST',
+      id: 'bumper-gold',
+      label: 'GOLD',
       x: 250,
       y: 266,
       radius: 24,
       height: 24,
       impulse: 600,
       points: 1000,
-      color: '#ffae2b',
+      color: '#f2a21b',
       glow: '#fff3b8',
       flash: 0,
     },
@@ -270,13 +270,13 @@ export function createTableLayout() {
     },
   ];
 
-  // Twin Elevated 3D Chrome-Wireform & Translucent Neon Ramps (with z-elevation!)
+  // Twin Elevated Stainless-Steel Wireform Ramps (Boardwalk Loop & Pier Express)
   const ramps = [
     {
-      id: 'ramp-lava',
-      name: 'LAVA LOOP RAMP',
-      color: '#ff6e1c',
-      railColor: '#ffe27a',
+      id: 'ramp-boardwalk',
+      name: 'BOARDWALK LOOP',
+      color: '#e0482b',
+      railColor: '#f4f7fa',
       entry: { x: 118, y: 274, radius: 23, minVy: -110 },
       points: 4000,
       width: 28,
@@ -295,10 +295,10 @@ export function createTableLayout() {
       exitVel: { x: 20, y: 235 },
     },
     {
-      id: 'ramp-cryo',
-      name: 'CRYO TURBINE RAMP',
-      color: '#1cf0ff',
-      railColor: '#c8fbff',
+      id: 'ramp-pier',
+      name: 'PIER EXPRESS',
+      color: '#1298b2',
+      railColor: '#f4f7fa',
       entry: { x: 382, y: 274, radius: 23, minVy: -110 },
       points: 4000,
       width: 28,
@@ -318,7 +318,7 @@ export function createTableLayout() {
     },
   ];
 
-  // 6 Recessed 3D Thermal Drop Targets
+  // 6 Recessed Pier Drop Targets
   const dropTargets = [
     { id: 'dt-l1', bank: 'left', x1: 90, y1: 330, x2: 90, y2: 352, normalX: 1, normalY: 0, down: false, flash: 0, points: 1250 },
     { id: 'dt-l2', bank: 'left', x1: 90, y1: 358, x2: 90, y2: 380, normalX: 1, normalY: 0, down: false, flash: 0, points: 1250 },
@@ -328,11 +328,11 @@ export function createTableLayout() {
     { id: 'dt-r3', bank: 'right', x1: 412, y1: 386, x2: 412, y2: 408, normalX: -1, normalY: 0, down: false, flash: 0, points: 1250 },
   ];
 
-  // Top M-A-G Rollover Lanes
+  // Top S-U-N Rollover Lanes
   const rollovers = [
-    { id: 'roll-m', letter: 'M', x: 182, y: 118, radius: 15, lit: false, cooldown: 0 },
-    { id: 'roll-a', letter: 'A', x: 243, y: 118, radius: 15, lit: false, cooldown: 0 },
-    { id: 'roll-g', letter: 'G', x: 304, y: 118, radius: 15, lit: false, cooldown: 0 },
+    { id: 'roll-s', letter: 'S', x: 182, y: 118, radius: 15, lit: false, cooldown: 0 },
+    { id: 'roll-u', letter: 'U', x: 243, y: 118, radius: 15, lit: false, cooldown: 0 },
+    { id: 'roll-n', letter: 'N', x: 304, y: 118, radius: 15, lit: false, cooldown: 0 },
   ];
 
   const spinner = {

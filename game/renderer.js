@@ -1,19 +1,20 @@
 /**
- * renderer.js — True 2.5D Perspective HTML5 Canvas Renderer for MAGMA REACTOR.
- * Projects logical 540x780 playfield coordinates + elevation (z) into a dramatic
- * arcade pinball cabinet perspective with 3D sidewalls, sculpted 3D pop bumpers,
- * central animated 3D Magma Reactor Boss, twin 3D chrome-wireform elevated ramps
- * with real cast shadows & support posts, 3 flippers, and arcade glass sheen.
+ * renderer.js — True 2.5D Tactile Mechanical Arcade Renderer for PACIFIC GRAND '78.
+ * Renders a sunlit lacquered honey-maple woodgrain playfield with silk-screened
+ * coastal boardwalk art, walnut-and-chrome 3D cabinet walls, central 3D rotating
+ * Lighthouse Beacon with sweeping spotlight beam, enamel mushroom pop bumpers,
+ * twin stainless-steel wireform ramps with real cast shadows, white-rubber slingshots,
+ * 3 rubberized flippers, mirror-chrome pinballs, and diagonal arcade glass sheen.
  */
 
 const CANVAS_W = 640;
 const CANVAS_H = 780;
 
-const EMBERS = Array.from({ length: 42 }, (_, i) => ({
-  x: ((i * 89 + 37) % 456) + 36,
-  y: ((i * 137 + 23) % 680) + 46,
-  r: (i % 3) * 0.7 + 0.8,
-  phase: i * 0.9,
+// Procedural honey-maple woodgrain planks/fibers (deterministic)
+const WOOD_GRAINS = Array.from({ length: 34 }, (_, i) => ({
+  x: 20 + i * 15.2 + ((i * 7) % 5),
+  alpha: 0.045 + (i % 4) * 0.018,
+  width: 1.2 + (i % 3) * 0.9,
 }));
 
 export class PinballRenderer {
@@ -48,19 +49,19 @@ export class PinballRenderer {
     ctx.scale(this.dpr, this.dpr);
     ctx.translate(nudgeOffset.x, nudgeOffset.y);
 
-    // 1. Cabinet backdrop & 3D angled cabinet side walls
+    // 1. Varnished Walnut 3D Cabinet Side Walls
     this.drawCabinetFrame(ctx, missions, time);
 
-    // 2. Volcanic forge playfield deck artwork (projected into 2.5D trapezoid)
+    // 2. Lacquered Honey-Maple Woodgrain Playfield & Silk-Screened Boardwalk Art
     this.drawPlayfieldDeck(ctx, table, missions, time);
 
-    // 3. Playfield LED inserts (M-A-G rollovers, ramp arrows, multiplier diamonds, ball save)
+    // 3. Playfield Translucent Plastic Inserts (S-U-N, ramp arrows, 2X-8X, Shoot Again)
     this.drawInserts(ctx, table, missions, time);
 
-    // 4. Static 3D walls, rails, shooter lane, and apron
+    // 4. Static 3D Steel Rails, Shooter Lane & Brushed-Steel Apron
     this.drawWallsAndApron(ctx, table, time);
 
-    // 5. Lower-playfield hardware & 3D sculpted toys
+    // 5. Lower-playfield mechanical toys & hardware
     this.drawKickback(ctx, table.kickback, time);
     this.drawLockSaucer(ctx, table.lockSaucer, missions, time);
     this.drawDropTargets(ctx, table.dropTargets);
@@ -68,65 +69,67 @@ export class PinballRenderer {
     this.drawSlingshots(ctx, table.slingshots);
     this.drawPosts(ctx, table.posts);
     this.drawBumpers3D(ctx, table.bumpers);
-    this.drawReactorBoss3D(ctx, table.reactorBoss, missions, time);
+    this.drawLighthouseToy3D(ctx, table.reactorBoss, missions, time);
     this.drawPlunger(ctx, table.plunger, balls, time);
     this.drawFlippers3D(ctx, table.flippers);
 
-    // 6. Lower-playfield chrome balls (under elevated wireform ramps)
+    // 6. Lower-playfield mirror-chrome steel balls
     for (const ball of balls) {
       if (!ball.elevated) this.drawBall3D(ctx, ball, missions.multiballActive);
     }
 
-    // 7. Twin 3D Elevated Chrome-Wireform & Translucent Neon Ramps (with cast shadows & posts)
+    // 7. Twin Elevated Stainless-Steel Wireform Ramps (with cast shadows & stanchions)
     this.drawRamps3D(ctx, table.ramps, time);
 
-    // 8. Elevated chrome balls riding ON TOP of the 3D ramps
+    // 8. Elevated mirror-chrome steel balls riding ON TOP of the wireform ramps
     for (const ball of balls) {
       if (ball.elevated) this.drawBall3D(ctx, ball, missions.multiballActive);
     }
 
-    // 9. Shockwaves, impact sparks, and high-contrast floating score popups
+    // 9. Shockwaves, impact sparks, and crisp floating score popups
     this.drawShockwaves(ctx, shockwaves);
     this.drawParticles(ctx, particles);
     this.drawPopups(ctx, popups);
 
-    // 10. Front chrome lockdown bar & subtle diagonal arcade glass glare reflection
-    this.drawLockdownBarAndGlass(ctx, time);
+    // 10. Mirror-chrome front lockdown bar & subtle diagonal glass reflection sheen
+    this.drawLockdownBarAndGlass(ctx);
 
-    // 11. Active mode ribbon on upper glass (MELTDOWN MULTIBALL / TILT)
+    // 11. Active mode banner on upper glass
     if (missions.multiballActive && phase === 'playing') {
-      this.drawModeRibbon(ctx, 'CORE MELTDOWN — 3-BALL MULTIBALL 2X!', '#1cf0ff', '#ffe27a', time);
+      this.drawModeRibbon(ctx, 'HARBOR FRENZY — 3-BALL MULTIBALL 2X!', '#1298b2', '#fff6d6', time);
     } else if (missions.tilted && phase === 'playing') {
-      this.drawModeRibbon(ctx, 'TILT! FLIPPERS LOCKED', '#ff3b3b', '#ffffff', time);
+      this.drawModeRibbon(ctx, 'TILT! PLUMB BOB TRIPPED', '#e03e2d', '#ffffff', time);
     }
 
-    // 12. Crisp Title / Pause / Game Over modal overlay
-    if (phase === 'title' || phase === 'gameover' || phase === 'paused') {
-      this.drawOverlay(ctx, phase, missions, time);
+    // 12. Unobtrusive attract pill on load, or crisp Pause / Game Over overlay
+    if (phase === 'title') {
+      this.drawAttractBanner(ctx, time);
+    } else if (phase === 'gameover' || phase === 'paused') {
+      this.drawOverlay(ctx, phase, missions);
     }
 
     ctx.restore();
   }
 
   drawCabinetFrame(ctx, missions, time) {
-    // Deep volcanic obsidian outer cabinet cavity
+    // Rich dark walnut cavity behind top arch
     const bg = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
-    bg.addColorStop(0, '#0a0709');
-    bg.addColorStop(1, '#140c0f');
+    bg.addColorStop(0, '#23130c');
+    bg.addColorStop(1, '#3b2014');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    // 3D Inner Left Cabinet Wall (z=0 -> z=42)
+    // 3D Angled Left Walnut Cabinet Wall
     const tl0 = this.project(10, 0, 0);
     const bl0 = this.project(10, 780, 0);
-    const tl1 = this.project(-8, 0, 40);
-    const bl1 = this.project(-8, 780, 40);
+    const tl1 = this.project(-8, 0, 42);
+    const bl1 = this.project(-8, 780, 42);
 
-    const leftWallGrad = ctx.createLinearGradient(tl1.x, 0, tl0.x + 25, 0);
-    leftWallGrad.addColorStop(0, '#463e45');
-    leftWallGrad.addColorStop(0.4, '#241c20');
-    leftWallGrad.addColorStop(1, '#140c0e');
-    ctx.fillStyle = leftWallGrad;
+    const leftWall = ctx.createLinearGradient(tl1.x, 0, tl0.x + 24, 0);
+    leftWall.addColorStop(0, '#784428');
+    leftWall.addColorStop(0.42, '#4a2615');
+    leftWall.addColorStop(1, '#26120a');
+    ctx.fillStyle = leftWall;
     ctx.beginPath();
     ctx.moveTo(tl1.x, tl1.y);
     ctx.lineTo(tl0.x, tl0.y);
@@ -135,17 +138,17 @@ export class PinballRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // 3D Inner Right Cabinet Wall
+    // 3D Angled Right Walnut Cabinet Wall
     const tr0 = this.project(530, 0, 0);
     const br0 = this.project(530, 780, 0);
-    const tr1 = this.project(548, 0, 40);
-    const br1 = this.project(548, 780, 40);
+    const tr1 = this.project(548, 0, 42);
+    const br1 = this.project(548, 780, 42);
 
-    const rightWallGrad = ctx.createLinearGradient(tr0.x - 25, 0, tr1.x, 0);
-    rightWallGrad.addColorStop(0, '#140c0e');
-    rightWallGrad.addColorStop(0.6, '#241c20');
-    rightWallGrad.addColorStop(1, '#463e45');
-    ctx.fillStyle = rightWallGrad;
+    const rightWall = ctx.createLinearGradient(tr0.x - 24, 0, tr1.x, 0);
+    rightWall.addColorStop(0, '#26120a');
+    rightWall.addColorStop(0.58, '#4a2615');
+    rightWall.addColorStop(1, '#784428');
+    ctx.fillStyle = rightWall;
     ctx.beginPath();
     ctx.moveTo(tr0.x, tr0.y);
     ctx.lineTo(tr1.x, tr1.y);
@@ -154,25 +157,22 @@ export class PinballRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Embedded neon GI side strips along cabinet inner walls
-    const stripGlow = 0.72 + 0.28 * Math.sin(time * 5);
+    // Warm incandescent brass GI rail strips along inner cabinet walls
+    const glow = 0.78 + 0.22 * Math.sin(time * 4.5);
     ctx.save();
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 3.2;
     ctx.strokeStyle = missions.multiballActive
-      ? `rgba(28, 240, 255, ${stripGlow.toFixed(2)})`
-      : `rgba(255, 110, 26, ${stripGlow.toFixed(2)})`;
-    ctx.shadowColor = missions.multiballActive ? '#1cf0ff' : '#ff551a';
-    ctx.shadowBlur = 14;
-
-    const lsTop = this.project(6, 55, 18);
-    const lsBot = this.project(6, 735, 18);
+      ? `rgba(36, 208, 230, ${glow.toFixed(2)})`
+      : `rgba(255, 214, 128, ${glow.toFixed(2)})`;
+    const lsTop = this.project(6, 52, 18);
+    const lsBot = this.project(6, 736, 18);
     ctx.beginPath();
     ctx.moveTo(lsTop.x, lsTop.y);
     ctx.lineTo(lsBot.x, lsBot.y);
     ctx.stroke();
 
-    const rsTop = this.project(534, 55, 18);
-    const rsBot = this.project(534, 735, 18);
+    const rsTop = this.project(534, 52, 18);
+    const rsBot = this.project(534, 736, 18);
     ctx.beginPath();
     ctx.moveTo(rsTop.x, rsTop.y);
     ctx.lineTo(rsBot.x, rsBot.y);
@@ -181,7 +181,6 @@ export class PinballRenderer {
   }
 
   drawPlayfieldDeck(ctx, table, missions, time) {
-    // Clip to the 2.5D playfield trapezoid
     const tl = this.project(14, 6, 0);
     const tr = this.project(526, 6, 0);
     const br = this.project(526, 778, 0);
@@ -196,99 +195,124 @@ export class PinballRenderer {
     ctx.closePath();
     ctx.clip();
 
-    // Rich volcanic obsidian-mahogany deck with blazing magma core glow!
-    const corePt = this.project(250, 355, 0);
-    const deckGrad = ctx.createRadialGradient(corePt.x, corePt.y, 24, corePt.x, corePt.y + 40, 440);
-    if (missions.multiballActive) {
-      deckGrad.addColorStop(0, '#5c1d18');
-      deckGrad.addColorStop(0.32, '#2d1428');
-      deckGrad.addColorStop(0.68, '#111b2b');
-      deckGrad.addColorStop(1, '#09070b');
-    } else {
-      deckGrad.addColorStop(0, '#5a2010');
-      deckGrad.addColorStop(0.34, '#2a1212');
-      deckGrad.addColorStop(0.7, '#160d14');
-      deckGrad.addColorStop(1, '#0a070b');
-    }
-    ctx.fillStyle = deckGrad;
+    // 1. Sunlit Lacquered Honey-Maple Wood Playfield Base!
+    const centerPt = this.project(250, 340, 0);
+    const woodGrad = ctx.createRadialGradient(centerPt.x, centerPt.y, 40, centerPt.x, centerPt.y + 60, 460);
+    woodGrad.addColorStop(0, '#f7dfb0');
+    woodGrad.addColorStop(0.48, '#e5bc78');
+    woodGrad.addColorStop(0.84, '#cc9852');
+    woodGrad.addColorStop(1, '#a87236');
+    ctx.fillStyle = woodGrad;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    // Subtle industrial steel floor grid lines (projected in perspective!)
-    ctx.strokeStyle = 'rgba(255, 160, 80, 0.07)';
-    ctx.lineWidth = 1;
-    for (let y = 80; y <= 720; y += 64) {
-      const a = this.project(24, y, 0);
-      const b = this.project(476, y, 0);
+    // 2. Fine Procedural Maple Woodgrain Fibers (projected in perspective)
+    for (const g of WOOD_GRAINS) {
+      const p0 = this.project(g.x, 10, 0);
+      const p1 = this.project(g.x, 775, 0);
+      ctx.strokeStyle = `rgba(110, 62, 18, ${g.alpha.toFixed(3)})`;
+      ctx.lineWidth = g.width;
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
       ctx.stroke();
     }
 
-    // Glowing molten magma rivers radiating from the central Reactor Core
-    const lavaPulse = 0.32 + 0.14 * Math.sin(time * 3.5);
-    ctx.strokeStyle = `rgba(255, 92, 22, ${lavaPulse.toFixed(2)})`;
-    ctx.lineWidth = 6;
-    const rivers = [
-      [{ x: 250, y: 348 }, { x: 186, y: 222 }, { x: 120, y: 120 }],
-      [{ x: 250, y: 348 }, { x: 314, y: 222 }, { x: 380, y: 120 }],
-      [{ x: 250, y: 348 }, { x: 148, y: 470 }, { x: 154, y: 650 }],
-      [{ x: 250, y: 348 }, { x: 352, y: 470 }, { x: 346, y: 650 }],
-    ];
-    for (const r of rivers) {
-      ctx.beginPath();
-      r.forEach((pt, idx) => {
-        const p = this.project(pt.x, pt.y, 0);
-        if (idx === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      });
-      ctx.stroke();
-    }
-
-    // Cryo-coolant cyan deck inlays flanking outer lanes
-    ctx.strokeStyle = 'rgba(28, 240, 255, 0.18)';
-    ctx.lineWidth = 3;
-    const conduits = [
-      [{ x: 56, y: 270 }, { x: 86, y: 330 }, { x: 64, y: 516 }],
-      [{ x: 444, y: 270 }, { x: 416, y: 330 }, { x: 436, y: 516 }],
-    ];
-    for (const c of conduits) {
-      ctx.beginPath();
-      c.forEach((pt, idx) => {
-        const p = this.project(pt.x, pt.y, 0);
-        if (idx === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      });
-      ctx.stroke();
-    }
-
-    // Center Industrial Turbine Emblem Ring under the lower playfield
-    const em = this.project(250, 502, 0);
+    // 3. Vintage Silk-Screened Sunburst Rays behind the Upper Bumpers & Lighthouse!
+    const sunPt = this.project(250, 348, 0);
     ctx.save();
-    ctx.translate(em.x, em.y);
-    ctx.scale(em.s, em.s * 0.92);
-    ctx.strokeStyle = 'rgba(255, 180, 72, 0.34)';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, 88, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(28, 240, 255, 0.28)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, 68, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 200, 108, 0.34)';
-    ctx.font = '900 17px "Trebuchet MS", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('MAGMA REACTOR', 0, 44);
+    ctx.translate(sunPt.x, sunPt.y);
+    for (let i = 0; i < 16; i++) {
+      if (i % 2 !== 0) continue;
+      const a0 = (i / 16) * Math.PI * 2;
+      const a1 = ((i + 0.85) / 16) * Math.PI * 2;
+      ctx.fillStyle = 'rgba(224, 68, 42, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 290, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
 
-    // Recessed shooter lane floor
+    // 4. Silk-Screened Turquoise Pacific Bay Ocean Medallion (Lower-Center Playfield)
+    const med = this.project(250, 504, 0);
+    ctx.save();
+    ctx.translate(med.x, med.y);
+    ctx.scale(med.s, med.s * 0.92);
+
+    // Cream outer vintage badge ring
+    ctx.beginPath();
+    ctx.arc(0, 0, 96, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff5dc';
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#241610';
+    ctx.stroke();
+
+    // Turquoise ocean bay fill
+    ctx.beginPath();
+    ctx.arc(0, 0, 86, 0, Math.PI * 2);
+    const seaGrad = ctx.createLinearGradient(0, -86, 0, 86);
+    seaGrad.addColorStop(0, '#1ab8cf');
+    seaGrad.addColorStop(0.55, '#0f7d94');
+    seaGrad.addColorStop(1, '#094e61');
+    ctx.fillStyle = seaGrad;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#e03e2d';
+    ctx.stroke();
+
+    // Vintage stylized wave lines
+    ctx.strokeStyle = 'rgba(255, 245, 220, 0.34)';
+    ctx.lineWidth = 2.2;
+    for (let wy = 18; wy <= 56; wy += 16) {
+      ctx.beginPath();
+      ctx.moveTo(-64, wy);
+      ctx.quadraticCurveTo(-32, wy - 7, 0, wy);
+      ctx.quadraticCurveTo(32, wy + 7, 64, wy);
+      ctx.stroke();
+    }
+
+    // Bold vintage silk-screened title
+    ctx.fillStyle = '#fff6dc';
+    ctx.font = '900 16px "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('PACIFIC GRAND', 0, 42);
+    ctx.fillStyle = '#ffd35c';
+    ctx.font = '900 10px "Courier New", monospace';
+    ctx.fillText('BOARDWALK · 1978', 0, 56);
+    ctx.restore();
+
+    // 5. Rotating Golden Lighthouse Spotlight Beam sweeping across the maple woodgrain!
+    if (table.reactorBoss) {
+      const lp = this.project(table.reactorBoss.x, table.reactorBoss.y, 6);
+      const a = table.reactorBoss.shieldAngle;
+      ctx.save();
+      ctx.translate(lp.x, lp.y);
+      ctx.rotate(a);
+      const beamGrad = ctx.createRadialGradient(0, 0, 20, 0, 0, 230);
+      beamGrad.addColorStop(0, missions.multiballActive ? 'rgba(36, 220, 245, 0.42)' : 'rgba(255, 236, 150, 0.36)');
+      beamGrad.addColorStop(1, 'rgba(255, 236, 150, 0)');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 230, -0.26, 0.26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 230, Math.PI - 0.26, Math.PI + 0.26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 6. Recessed Dark Walnut Shooter Lane Channel
     const sl1 = this.project(482, 165, 0);
     const sl2 = this.project(518, 165, 0);
     const sl3 = this.project(518, 750, 0);
     const sl4 = this.project(482, 750, 0);
-    ctx.fillStyle = 'rgba(6, 4, 6, 0.78)';
+    ctx.fillStyle = '#472a18';
     ctx.beginPath();
     ctx.moveTo(sl1.x, sl1.y);
     ctx.lineTo(sl2.x, sl2.y);
@@ -297,23 +321,13 @@ export class PinballRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Floating forge embers
-    for (const e of EMBERS) {
-      const p = this.project(e.x, e.y, 0);
-      const a = 0.25 + 0.38 * Math.sin(time * 2.6 + e.phase);
-      ctx.fillStyle = `rgba(255, 192, 92, ${a.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, e.r * p.s, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
     ctx.restore();
   }
 
   drawInserts(ctx, table, missions, time) {
     const pulse = 0.65 + 0.35 * Math.sin(time * 6);
 
-    // 1. Top M-A-G Rollover LEDs
+    // 1. Top S-U-N Translucent Plastic Rollover Inserts
     for (const ro of table.rollovers) {
       const p = this.project(ro.x, ro.y, 0);
       ctx.save();
@@ -321,17 +335,17 @@ export class PinballRenderer {
       ctx.scale(p.s, p.s * 0.92);
       ctx.beginPath();
       ctx.arc(0, 0, ro.radius, 0, Math.PI * 2);
-      ctx.fillStyle = ro.lit ? '#ffe27a' : '#24161a';
+      ctx.fillStyle = ro.lit ? '#ffe26a' : '#854e28';
       ctx.fill();
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = ro.lit ? '#ffffff' : '#855852';
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#241610';
       ctx.stroke();
 
       if (ro.lit) {
-        ctx.shadowColor = '#ff6e1c';
-        ctx.shadowBlur = 16;
+        ctx.shadowColor = '#ffb820';
+        ctx.shadowBlur = 14;
       }
-      ctx.fillStyle = ro.lit ? '#240802' : '#d8b4a8';
+      ctx.fillStyle = ro.lit ? '#241004' : '#f2d8b4';
       ctx.font = '900 14px "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -339,11 +353,11 @@ export class PinballRenderer {
       ctx.restore();
     }
 
-    // 2. Glowing Directional Ramp Arrows
-    this.drawRampArrow(ctx, 126, 314, -0.22, '#ff6e1c', 'LAVA', pulse);
-    this.drawRampArrow(ctx, 374, 314, 0.22, '#1cf0ff', 'CRYO', pulse);
+    // 2. Classic Silk-Screened Directional Ramp Arrows
+    this.drawRampArrow(ctx, 126, 314, -0.22, '#e03e2d', 'LOOP', pulse);
+    this.drawRampArrow(ctx, 374, 314, 0.22, '#1298b2', 'PIER', pulse);
 
-    // 3. Multiplier Diamond Inserts (2X, 3X, 5X, 8X)
+    // 3. Multiplier Diamond Inserts (2X, 3X, 5X, 8X) inside Ocean Medallion
     const multSteps = [2, 3, 5, 8];
     multSteps.forEach((m, i) => {
       const p = this.project(196 + i * 36, 466, 0);
@@ -352,13 +366,13 @@ export class PinballRenderer {
       ctx.translate(p.x, p.y);
       ctx.scale(p.s, p.s * 0.92);
       ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = lit ? '#ff8b1c' : '#1e1216';
-      ctx.strokeStyle = lit ? '#fff4c4' : '#734f4a';
-      ctx.lineWidth = 1.8;
+      ctx.fillStyle = lit ? '#ffd354' : '#0b4d5e';
+      ctx.strokeStyle = '#241610';
+      ctx.lineWidth = 2;
       ctx.fillRect(-10.5, -10.5, 21, 21);
       ctx.strokeRect(-10.5, -10.5, 21, 21);
       ctx.rotate(-Math.PI / 4);
-      ctx.fillStyle = lit ? '#1c0602' : '#9c7c76';
+      ctx.fillStyle = lit ? '#241004' : '#9ed9e3';
       ctx.font = '900 10px "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -366,7 +380,7 @@ export class PinballRenderer {
       ctx.restore();
     });
 
-    // 4. Multiball Lock Pips (L1, L2, L3)
+    // 4. Multiball Lock Circles (L1, L2, L3)
     for (let i = 0; i < 3; i++) {
       const p = this.project(218 + i * 32, 508, 0);
       const lit = missions.locksCollected > i || missions.multiballActive;
@@ -375,12 +389,12 @@ export class PinballRenderer {
       ctx.scale(p.s, p.s * 0.92);
       ctx.beginPath();
       ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
-      ctx.fillStyle = lit ? '#1cf0ff' : '#1c1218';
+      ctx.fillStyle = lit ? '#ff5838' : '#0a4a59';
       ctx.fill();
-      ctx.strokeStyle = lit ? '#ffffff' : '#63535c';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#241610';
+      ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = lit ? '#041c24' : '#8c7d86';
+      ctx.fillStyle = lit ? '#fff8e8' : '#9ed9e3';
       ctx.font = '900 9px "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -388,7 +402,7 @@ export class PinballRenderer {
       ctx.restore();
     }
 
-    // 5. Ball Save Diamond Insert above Center Drain
+    // 5. Classic "SHOOT AGAIN / SAVE" Illuminated Diamond above Center Drain
     const saveLit = missions.ballSaveTimer > 0;
     const blink = saveLit && (missions.ballSaveTimer > 3 || Math.floor(time * 10) % 2 === 0);
     const sp = this.project(250, 618, 0);
@@ -397,16 +411,16 @@ export class PinballRenderer {
     ctx.scale(sp.s, sp.s * 0.92);
     ctx.beginPath();
     ctx.moveTo(0, -17);
-    ctx.lineTo(26, 0);
+    ctx.lineTo(27, 0);
     ctx.lineTo(0, 17);
-    ctx.lineTo(-26, 0);
+    ctx.lineTo(-27, 0);
     ctx.closePath();
-    ctx.fillStyle = blink ? '#1cf0ff' : '#1c1317';
+    ctx.fillStyle = blink ? '#ff462e' : '#7a3e28';
     ctx.fill();
-    ctx.strokeStyle = blink ? '#ffffff' : '#6e5256';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = '#241610';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
-    ctx.fillStyle = blink ? '#041c24' : '#967c7c';
+    ctx.fillStyle = blink ? '#fffaf0' : '#dec0a4';
     ctx.font = '900 8.5px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -421,9 +435,9 @@ export class PinballRenderer {
     ctx.scale(p.s, p.s * 0.92);
     ctx.rotate(rot);
     ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
-    ctx.globalAlpha = 0.58 + 0.42 * pulse;
+    ctx.strokeStyle = '#241610';
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.72 + 0.28 * pulse;
     ctx.beginPath();
     ctx.moveTo(0, -18);
     ctx.lineTo(13, 4);
@@ -434,17 +448,16 @@ export class PinballRenderer {
     ctx.lineTo(-13, 4);
     ctx.closePath();
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 0.95;
-    ctx.font = '900 9.5px "Trebuchet MS", sans-serif';
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.font = '900 10px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff5ea';
+    ctx.fillStyle = '#241610';
     ctx.fillText(label, 0, 29);
     ctx.restore();
   }
 
   drawWallsAndApron(ctx, table, time) {
-    // Bottom brushed-steel apron wings flanking the center drain
     const drawPoly = (pts) => {
       ctx.beginPath();
       pts.forEach((pt, idx) => {
@@ -455,36 +468,37 @@ export class PinballRenderer {
       ctx.closePath();
     };
 
+    // Classic Vintage Coral-Red & Brushed-Chrome Lower Apron flanking the drain!
     ctx.save();
     const apronGrad = ctx.createLinearGradient(0, 620, 0, 760);
-    apronGrad.addColorStop(0, '#3d3338');
-    apronGrad.addColorStop(0.5, '#21191d');
-    apronGrad.addColorStop(1, '#120d10');
+    apronGrad.addColorStop(0, '#c83424');
+    apronGrad.addColorStop(0.55, '#8c1f14');
+    apronGrad.addColorStop(1, '#52110b');
     ctx.fillStyle = apronGrad;
 
-    drawPoly([[24, 635, 6], [162, 724, 6], [162, 778, 6], [10, 778, 6], [10, 635, 6]]);
+    drawPoly([[24, 635, 7], [162, 724, 7], [162, 778, 7], [10, 778, 7], [10, 635, 7]]);
     ctx.fill();
-    ctx.strokeStyle = '#ff9c36';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#f5d284';
+    ctx.lineWidth = 2;
     ctx.stroke();
 
-    drawPoly([[476, 635, 6], [338, 724, 6], [338, 778, 6], [482, 778, 6], [482, 635, 6]]);
+    drawPoly([[476, 635, 7], [338, 724, 7], [338, 778, 7], [482, 778, 7], [482, 635, 7]]);
     ctx.fill();
     ctx.stroke();
 
-    // Dark recessed center drain trough
-    ctx.fillStyle = '#050304';
+    // Recessed dark steel drain trough
+    ctx.fillStyle = '#1c100c';
     drawPoly([[162, 724, 0], [338, 724, 0], [338, 778, 0], [162, 778, 0]]);
     ctx.fill();
 
     const dp = this.project(250, 750, 0);
-    ctx.fillStyle = 'rgba(255, 160, 110, 0.5)';
+    ctx.fillStyle = 'rgba(255, 226, 168, 0.72)';
     ctx.font = '900 11px "Courier New", monospace';
     ctx.textAlign = 'center';
     ctx.fillText('▼  DRAIN  ▼', dp.x, dp.y);
     ctx.restore();
 
-    // 3D-extruded wall rails (base shadow + vertical steel wall + bright top rim)
+    // 3D-Extruded Brushed-Steel Guide Rails & Wood Arch
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -495,8 +509,8 @@ export class PinballRenderer {
       const a1 = this.project(w.x1, w.y1, h);
       const b1 = this.project(w.x2, w.y2, h);
 
-      // Vertical extruded side face
-      ctx.fillStyle = w.kind === 'inlane' ? '#0e4c5e' : '#3d2a24';
+      // Vertical steel wall side
+      ctx.fillStyle = w.kind === 'inlane' ? '#586773' : '#5e3c24';
       ctx.beginPath();
       ctx.moveTo(a0.x, a0.y);
       ctx.lineTo(b0.x, b0.y);
@@ -505,15 +519,15 @@ export class PinballRenderer {
       ctx.closePath();
       ctx.fill();
 
-      // Glowing top bevel edge
-      ctx.strokeStyle = w.kind === 'inlane' ? '#1cf0ff' : '#d9a452';
-      ctx.lineWidth = w.kind === 'arch' || w.kind === 'wall' ? 4.2 : 3.2;
+      // Chrome top bevel edge
+      ctx.strokeStyle = w.kind === 'inlane' ? '#e8eff5' : '#cfd6dc';
+      ctx.lineWidth = w.kind === 'arch' || w.kind === 'wall' ? 4.4 : 3.4;
       ctx.beginPath();
       ctx.moveTo(a1.x, a1.y);
       ctx.lineTo(b1.x, b1.y);
       ctx.stroke();
 
-      ctx.strokeStyle = w.kind === 'inlane' ? '#d4fcff' : '#fff0c4';
+      ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(a1.x, a1.y);
@@ -521,11 +535,11 @@ export class PinballRenderer {
       ctx.stroke();
     }
 
-    // One-way gate wire
+    // One-way stainless wire gate
     const g = table.oneWayGate;
     const ga = this.project(g.x1, g.y1, 10);
     const gb = this.project(g.x2, g.y2, 10);
-    ctx.strokeStyle = `rgba(28, 240, 255, ${(0.55 + 0.35 * Math.sin(time * 5)).toFixed(2)})`;
+    ctx.strokeStyle = `rgba(255, 255, 255, ${(0.68 + 0.3 * Math.sin(time * 5)).toFixed(2)})`;
     ctx.lineWidth = 2.6;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
@@ -536,32 +550,28 @@ export class PinballRenderer {
     ctx.restore();
   }
 
-  /** Draw the Central 3D Mechanical Boss: MAGMA CORE REACTOR! */
-  drawReactorBoss3D(ctx, boss, missions, time) {
+  /** Draw the Central 3D Mechanical Toy: RED-AND-WHITE STRIPED GRAND LIGHTHOUSE BEACON! */
+  drawLighthouseToy3D(ctx, boss, missions, time) {
     if (!boss) return;
     const base = this.project(boss.x, boss.y, 0);
-    const top = this.project(boss.x, boss.y, 24);
+    const top = this.project(boss.x, boss.y, 26);
     const rBase = boss.radius * base.s;
     const rTop = boss.radius * top.s;
-    const pulse = 0.8 + 0.2 * Math.sin(time * (boss.meltdownActive ? 14 : 6));
+    const pulse = 0.84 + 0.16 * Math.sin(time * (boss.meltdownActive ? 14 : 6));
 
     ctx.save();
-    // Blazing volcanic underglow pit at z=0
-    const pit = ctx.createRadialGradient(base.x, base.y, rBase * 0.4, base.x, base.y, rBase * 1.95);
-    pit.addColorStop(0, boss.meltdownActive ? 'rgba(28, 240, 255, 0.72)' : 'rgba(255, 85, 20, 0.72)');
-    pit.addColorStop(0.55, 'rgba(255, 110, 26, 0.25)');
-    pit.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = pit;
+    // Realistic soft cast shadow on maple playfield
+    ctx.fillStyle = 'rgba(40, 20, 8, 0.36)';
     ctx.beginPath();
-    ctx.arc(base.x, base.y, rBase * 1.95, 0, Math.PI * 2);
+    ctx.ellipse(base.x + 8, base.y + 10, rBase * 1.15, rBase * 0.92, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3D Extruded Armored Steel Cylinder Base (z=0 -> z=24)
+    // 3D Extruded Red-and-Cream Striped Lighthouse Base Cylinder
     const cylGrad = ctx.createLinearGradient(base.x - rBase, base.y, base.x + rBase, base.y);
-    cylGrad.addColorStop(0, '#2a2024');
-    cylGrad.addColorStop(0.35, '#7c7076');
-    cylGrad.addColorStop(0.65, '#42363c');
-    cylGrad.addColorStop(1, '#1a1216');
+    cylGrad.addColorStop(0, '#9c2014');
+    cylGrad.addColorStop(0.32, '#f5ece0');
+    cylGrad.addColorStop(0.68, '#d93826');
+    cylGrad.addColorStop(1, '#5e140c');
     ctx.fillStyle = cylGrad;
     ctx.beginPath();
     ctx.arc(base.x, base.y, rBase, 0, Math.PI);
@@ -569,74 +579,72 @@ export class PinballRenderer {
     ctx.arc(top.x, top.y, rTop, Math.PI, 0, true);
     ctx.closePath();
     ctx.fill();
-
-    // Base molten ring at z=0
-    ctx.strokeStyle = boss.flash > 0.1 ? '#ffffff' : '#ff551a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(base.x, base.y, rBase, rBase * 0.9, 0, 0, Math.PI);
+    ctx.strokeStyle = '#241610';
+    ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Top armored turbine cap at z=24
+    // Elevated Lighthouse Gallery Deck at z=26
     ctx.translate(top.x, top.y);
     ctx.beginPath();
     ctx.arc(0, 0, rTop, 0, Math.PI * 2);
-    ctx.fillStyle = '#241a1f';
+    ctx.fillStyle = '#fff5e0';
     ctx.fill();
     ctx.lineWidth = 3.5;
-    ctx.strokeStyle = boss.flash > 0.1 ? '#ffffff' : boss.meltdownActive ? '#1cf0ff' : '#ffae2b';
+    ctx.strokeStyle = boss.flash > 0.1 ? '#ffe26a' : '#d93826';
     ctx.stroke();
 
-    // Rotating armored shield segments with 6 plasma vents
+    // Rotating Brass Fresnel Lantern Ring
     ctx.save();
     ctx.rotate(boss.shieldAngle);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      ctx.strokeStyle = i % 2 === 0 ? '#e4dfe4' : '#ff6e1c';
-      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = i % 2 === 0 ? '#241610' : '#d93826';
+      ctx.lineWidth = 4.2;
       ctx.beginPath();
-      ctx.arc(0, 0, rTop - 5, a, a + 0.65);
+      ctx.arc(0, 0, rTop - 5, a, a + 0.62);
       ctx.stroke();
     }
     ctx.restore();
 
-    // Glowing molten plasma core dome at center
-    const coreR = rTop * 0.56 * (1 + boss.flash * 0.15);
-    const coreGrad = ctx.createRadialGradient(-coreR * 0.3, -coreR * 0.3, 2, 0, 0, coreR);
-    coreGrad.addColorStop(0, '#ffffff');
-    coreGrad.addColorStop(0.38, boss.meltdownActive ? '#8cf8ff' : '#ffe27a');
-    coreGrad.addColorStop(0.76, boss.meltdownActive ? '#1cf0ff' : '#ff551a');
-    coreGrad.addColorStop(1, '#5e0f04');
+    // Glowing Golden / Turquoise Beacon Dome
+    const domeR = rTop * 0.56 * (1 + boss.flash * 0.15);
+    const domeGrad = ctx.createRadialGradient(-domeR * 0.3, -domeR * 0.3, 2, 0, 0, domeR);
+    domeGrad.addColorStop(0, '#ffffff');
+    domeGrad.addColorStop(0.4, boss.meltdownActive ? '#8cf8ff' : '#ffe678');
+    domeGrad.addColorStop(0.8, boss.meltdownActive ? '#1298b2' : '#f29818');
+    domeGrad.addColorStop(1, '#7a3406');
     ctx.beginPath();
-    ctx.arc(0, 0, coreR, 0, Math.PI * 2);
-    ctx.fillStyle = coreGrad;
+    ctx.arc(0, 0, domeR, 0, Math.PI * 2);
+    ctx.fillStyle = domeGrad;
     ctx.globalAlpha = pulse;
     ctx.fill();
     ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#241610';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
 
-    // Live HP arc pips around the top of the boss
+    // 5-Hit Beacon Lock Segments around outer gallery
     const hp = missions.bossHp;
     const maxHp = missions.bossMaxHp;
     for (let i = 0; i < maxHp; i++) {
       const a0 = -Math.PI * 0.85 + (i / maxHp) * Math.PI * 1.7;
       const a1 = a0 + (Math.PI * 1.7) / maxHp - 0.12;
-      ctx.strokeStyle = i < hp ? '#ffe27a' : 'rgba(90, 65, 65, 0.45)';
-      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = i < hp ? '#e03e2d' : 'rgba(60, 35, 20, 0.25)';
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(0, 0, rTop + 5, a0, a1);
       ctx.stroke();
     }
 
-    // Center bold boss tag
-    ctx.fillStyle = '#1b0702';
-    ctx.font = '900 10px "Trebuchet MS", sans-serif';
+    ctx.fillStyle = '#241004';
+    ctx.font = '900 9.5px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(boss.meltdownActive ? 'MELT!' : 'CORE', 0, 0.5);
+    ctx.fillText(boss.meltdownActive ? 'FRENZY' : 'BEACON', 0, 0.5);
     ctx.restore();
   }
 
-  /** Draw 3D-Extruded Pop Bumpers with skirt, metallic body, and glossy domed caps. */
+  /** Draw 3D Vintage Enamel & Chrome Mushroom Pop Bumpers with crisp cast shadows! */
   drawBumpers3D(ctx, bumpers) {
     for (const b of bumpers) {
       const base = this.project(b.x, b.y, 0);
@@ -646,22 +654,30 @@ export class PinballRenderer {
       const rTop = b.radius * top.s * scale;
 
       ctx.save();
-      // Ambient neon underglow at z=0
-      const glow = ctx.createRadialGradient(base.x, base.y, rBase * 0.3, base.x, base.y, rBase * 1.85);
-      glow.addColorStop(0, b.flash > 0.1 ? '#ffffff' : b.color);
-      glow.addColorStop(0.55, b.color + '55');
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
+      // Crisp cast shadow on the honey-maple wood
+      ctx.fillStyle = 'rgba(42, 22, 8, 0.34)';
       ctx.beginPath();
-      ctx.arc(base.x, base.y, rBase * 1.85, 0, Math.PI * 2);
+      ctx.ellipse(base.x + 6, base.y + 8, rBase * 1.12, rBase * 0.92, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 3D cylinder wall from base to elevated cap
+      // Warm incandescent skirt glow on flash
+      if (b.flash > 0.05) {
+        const glow = ctx.createRadialGradient(base.x, base.y, rBase * 0.3, base.x, base.y, rBase * 1.9);
+        glow.addColorStop(0, '#fff5b8');
+        glow.addColorStop(0.55, b.color + '88');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(base.x, base.y, rBase * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3D Chrome Metal Skirt Cylinder
       const bodyGrad = ctx.createLinearGradient(base.x - rBase, base.y, base.x + rBase, base.y);
-      bodyGrad.addColorStop(0, '#2a1c20');
-      bodyGrad.addColorStop(0.4, '#c2b9be');
-      bodyGrad.addColorStop(0.75, '#4f444a');
-      bodyGrad.addColorStop(1, '#1a1115');
+      bodyGrad.addColorStop(0, '#5a626a');
+      bodyGrad.addColorStop(0.35, '#f2f6fa');
+      bodyGrad.addColorStop(0.7, '#909aa3');
+      bodyGrad.addColorStop(1, '#363c42');
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       ctx.arc(base.x, base.y, rBase, 0, Math.PI);
@@ -670,28 +686,27 @@ export class PinballRenderer {
       ctx.closePath();
       ctx.fill();
 
-      // Elevated rubberized chrome rim
+      // Elevated Cream-and-Enamel Vintage Mushroom Cap
       ctx.beginPath();
       ctx.arc(top.x, top.y, rTop, 0, Math.PI * 2);
-      ctx.fillStyle = '#1b1318';
+      ctx.fillStyle = '#fff7e6';
       ctx.fill();
-      ctx.lineWidth = 3.8;
-      ctx.strokeStyle = b.flash > 0.1 ? '#ffffff' : b.color;
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#241610';
       ctx.stroke();
 
-      // Glossy domed cap
-      const cap = ctx.createRadialGradient(top.x - rTop * 0.32, top.y - rTop * 0.32, 2, top.x, top.y, rTop - 4);
+      const cap = ctx.createRadialGradient(top.x - rTop * 0.3, top.y - rTop * 0.3, 2, top.x, top.y, rTop - 4);
       cap.addColorStop(0, '#ffffff');
-      cap.addColorStop(0.32, b.glow);
-      cap.addColorStop(0.78, b.color);
-      cap.addColorStop(1, '#260c14');
+      cap.addColorStop(0.32, b.flash > 0.1 ? '#fff7c4' : b.glow);
+      cap.addColorStop(0.75, b.color);
+      cap.addColorStop(1, '#3d140c');
       ctx.beginPath();
       ctx.arc(top.x, top.y, rTop - 4, 0, Math.PI * 2);
       ctx.fillStyle = cap;
       ctx.fill();
 
-      ctx.fillStyle = '#14080a';
-      ctx.font = '900 9px "Trebuchet MS", sans-serif';
+      ctx.fillStyle = '#1c0c06';
+      ctx.font = '900 9.5px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(b.label, top.x, top.y + 0.5);
@@ -699,6 +714,7 @@ export class PinballRenderer {
     }
   }
 
+  /** Draw Classic Vintage Red-and-Cream Striped Slingshots with Taut White Rubber Bands! */
   drawSlingshots(ctx, slingshots) {
     for (const s of slingshots) {
       const isLeft = s.id === 'sling-left';
@@ -713,35 +729,36 @@ export class PinballRenderer {
       const p2b = this.project(s.x2, s.y2, 0);
 
       ctx.save();
-      // 3D base skirt shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      // Cast shadow on wood
+      ctx.fillStyle = 'rgba(40, 20, 8, 0.35)';
       ctx.beginPath();
-      ctx.moveTo(p1b.x, p1b.y);
-      ctx.lineTo(pcb.x, pcb.y);
-      ctx.lineTo(p2b.x, p2b.y);
+      ctx.moveTo(p1b.x + 4, p1b.y + 5);
+      ctx.lineTo(pcb.x + 4, pcb.y + 5);
+      ctx.lineTo(p2b.x + 4, p2b.y + 5);
       ctx.closePath();
       ctx.fill();
 
-      // Raised metallic triangular cap
+      // Vintage cream-and-coral plastic slingshot housing
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(pc.x, pc.y);
       ctx.lineTo(p2.x, p2.y);
       ctx.closePath();
-      ctx.fillStyle = s.flash > 0.1 ? '#6e2814' : '#2e1d22';
+      ctx.fillStyle = s.flash > 0.1 ? '#ffe680' : '#fff5df';
       ctx.fill();
-      ctx.strokeStyle = '#ffae2b';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#e03e2d';
+      ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Active glowing kicker band
-      ctx.strokeStyle = s.flash > 0.1 ? '#ffffff' : '#ff551a';
-      ctx.lineWidth = s.flash > 0.1 ? 6 : 4;
-      ctx.shadowColor = '#ff551a';
-      ctx.shadowBlur = s.flash > 0.1 ? 18 : 10;
+      // Taut classic white rubber kicker band
+      ctx.strokeStyle = s.flash > 0.1 ? '#ff4a2e' : '#ffffff';
+      ctx.lineWidth = s.flash > 0.1 ? 6.5 : 4.8;
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#241610';
+      ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.restore();
     }
@@ -757,19 +774,17 @@ export class PinballRenderer {
 
       ctx.save();
       if (t.down) {
-        ctx.fillStyle = '#0c080a';
-        ctx.strokeStyle = '#573c3c';
+        ctx.fillStyle = '#3b2416';
+        ctx.strokeStyle = '#241610';
         ctx.lineWidth = 1.2;
         ctx.fillRect(base.x - 4, base.y - halfH, 8, halfH * 2);
         ctx.strokeRect(base.x - 4, base.y - halfH, 8, halfH * 2);
       } else {
-        const color = t.bank === 'left' ? '#ffae2b' : '#1cf0ff';
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = t.flash > 0.1 ? '#ffffff' : color;
+        const color = t.bank === 'left' ? '#e03e2d' : '#1298b2';
+        ctx.fillStyle = t.flash > 0.1 ? '#ffe680' : color;
         ctx.fillRect(top.x - 5.5, top.y - halfH, 11, halfH * 2);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#fff8eb';
+        ctx.lineWidth = 1.8;
         ctx.strokeRect(top.x - 5.5, top.y - halfH, 11, halfH * 2);
       }
       ctx.restore();
@@ -778,20 +793,20 @@ export class PinballRenderer {
 
   drawSpinner(ctx, spinner) {
     const p = this.project(spinner.x, spinner.y, 12);
-    const scaleY = Math.max(0.2, Math.abs(Math.cos(spinner.angle)));
+    const scaleY = Math.max(0.22, Math.abs(Math.cos(spinner.angle)));
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.scale(p.s, p.s);
-    ctx.strokeStyle = '#e4dfe4';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#f2f6fa';
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.moveTo(-spinner.width * 0.55, 0);
     ctx.lineTo(spinner.width * 0.55, 0);
     ctx.stroke();
 
-    ctx.fillStyle = '#1cf0ff';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.3;
+    ctx.fillStyle = '#f5b335';
+    ctx.strokeStyle = '#241610';
+    ctx.lineWidth = 1.6;
     ctx.fillRect(-spinner.width * 0.42, -5.5 * scaleY, spinner.width * 0.84, 11 * scaleY);
     ctx.strokeRect(-spinner.width * 0.42, -5.5 * scaleY, spinner.width * 0.84, 11 * scaleY);
     ctx.restore();
@@ -803,26 +818,17 @@ export class PinballRenderer {
     ctx.translate(p.x, p.y);
     ctx.scale(p.s, p.s * 0.92);
 
-    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, saucer.radius * 2.0);
-    glow.addColorStop(0, '#1cf0ff');
-    glow.addColorStop(0.55, 'rgba(28, 240, 255, 0.34)');
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, saucer.radius * 2.0, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.beginPath();
     ctx.arc(0, 0, saucer.radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#08121a';
+    ctx.fillStyle = '#241610';
     ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = saucer.flash > 0.1 ? '#ffffff' : '#1cf0ff';
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = saucer.flash > 0.1 ? '#ffe680' : '#1298b2';
     ctx.stroke();
 
-    ctx.rotate(time * 2.4);
-    ctx.strokeStyle = '#ffe27a';
-    ctx.lineWidth = 1.8;
+    ctx.rotate(time * 2.2);
+    ctx.strokeStyle = '#ffd354';
+    ctx.lineWidth = 2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.arc(0, 0, saucer.radius - 5, 0, Math.PI * 2);
@@ -831,7 +837,7 @@ export class PinballRenderer {
     ctx.restore();
 
     const lbl = this.project(saucer.x, saucer.y + 27, 0);
-    ctx.fillStyle = '#a8f8ff';
+    ctx.fillStyle = '#241610';
     ctx.font = '900 9.5px "Trebuchet MS", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`LOCK ${missions.locksCollected}/3`, lbl.x, lbl.y);
@@ -842,21 +848,19 @@ export class PinballRenderer {
     ctx.save();
     ctx.translate(p.x, p.y);
     if (kb.armed) {
-      const alpha = 0.68 + 0.32 * Math.sin(time * 7);
-      ctx.strokeStyle = `rgba(28, 240, 255, ${alpha.toFixed(2)})`;
-      ctx.lineWidth = 4.2;
-      ctx.shadowColor = '#1cf0ff';
-      ctx.shadowBlur = 14;
+      const alpha = 0.72 + 0.28 * Math.sin(time * 7);
+      ctx.strokeStyle = `rgba(18, 152, 178, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
       ctx.moveTo(-15, 0);
       ctx.lineTo(15, 0);
       ctx.stroke();
-      ctx.fillStyle = '#c8fbff';
+      ctx.fillStyle = '#094e61';
       ctx.font = '900 8.5px "Courier New", monospace';
       ctx.textAlign = 'center';
       ctx.fillText('KICK', 0, -9);
     } else {
-      ctx.strokeStyle = '#47363a';
+      ctx.strokeStyle = '#75563c';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(-12, 0);
@@ -872,19 +876,15 @@ export class PinballRenderer {
       const p1 = this.project(post.x, post.y, 12);
       const r = post.radius * p1.s;
       ctx.save();
-      ctx.fillStyle = '#5e4b45';
+      ctx.fillStyle = '#757e87';
       ctx.fillRect(p1.x - r * 0.7, p1.y, r * 1.4, p0.y - p1.y);
       ctx.beginPath();
       ctx.arc(p1.x, p1.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffe27a';
+      ctx.fillStyle = '#f2f6fa';
       ctx.fill();
       ctx.lineWidth = 1.8;
-      ctx.strokeStyle = '#593310';
+      ctx.strokeStyle = '#241610';
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(p1.x - 1.5, p1.y - 1.5, r * 0.35, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
       ctx.restore();
     }
   }
@@ -894,7 +894,6 @@ export class PinballRenderer {
     const baseY = 746;
 
     ctx.save();
-    // Skill-shot power LEDs along shooter lane
     const ballWaiting = balls.some((b) => b.inShooterLane);
     if (ballWaiting) {
       const powerRatio = plunger.pull / plunger.maxPull;
@@ -902,13 +901,13 @@ export class PinballRenderer {
         const py = 656 - i * 24;
         const p = this.project(488, py, 2);
         const lit = powerRatio > i / 8 || (powerRatio === 0 && Math.floor(time * 5 + i) % 4 === 0);
-        ctx.fillStyle = lit ? (i >= 6 ? '#ff3814' : i >= 3 ? '#ffae2b' : '#1cf0ff') : '#291c20';
+        ctx.fillStyle = lit ? (i >= 6 ? '#e03e2d' : i >= 3 ? '#f5a623' : '#24c6dc') : '#301b10';
         ctx.fillRect(p.x - 2, p.y - 6, 5.5, 13);
       }
     }
 
-    // Coiled brass/chrome spring
-    ctx.strokeStyle = '#ffae2b';
+    // Coiled steel compression spring
+    ctx.strokeStyle = '#f0f4f8';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     const coils = 8;
@@ -925,32 +924,28 @@ export class PinballRenderer {
     ctx.lineTo(endPt.x, endPt.y);
     ctx.stroke();
 
-    // Steel plunger rod
+    // Plunger steel rod
     const rodA = this.project(plunger.x, topY + 8, 6);
     const rodB = this.project(plunger.x, baseY, 6);
-    ctx.strokeStyle = '#d4ced4';
+    ctx.strokeStyle = '#b8c2cc';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(rodA.x, rodA.y);
     ctx.lineTo(rodB.x, rodB.y);
     ctx.stroke();
 
-    // Chrome-and-gold plunger tip
+    // Rubberized red-and-chrome plunger tip
     const tipPt = this.project(plunger.x, topY + 5, 8);
     const w = 26 * tipPt.s;
-    const tipGrad = ctx.createLinearGradient(tipPt.x - w * 0.5, tipPt.y, tipPt.x + w * 0.5, tipPt.y);
-    tipGrad.addColorStop(0, '#8f4712');
-    tipGrad.addColorStop(0.5, '#fff0b8');
-    tipGrad.addColorStop(1, '#7a330d');
-    ctx.fillStyle = tipGrad;
+    ctx.fillStyle = '#e03e2d';
     ctx.fillRect(tipPt.x - w * 0.5, tipPt.y - 6, w, 12);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#fff5e0';
+    ctx.lineWidth = 1.4;
     ctx.strokeRect(tipPt.x - w * 0.5, tipPt.y - 6, w, 12);
     ctx.restore();
   }
 
-  /** Draw 3D-Extruded Flippers (Dual Main + 3rd Upper-Right Flipper!). */
+  /** Draw Classic Cream-and-Red Rubberized 3D Flippers (Dual Main + 3rd Upper-Right!). */
   drawFlippers3D(ctx, flippers) {
     for (const f of flippers) {
       const tipX = f.pivotX + Math.cos(f.angle) * f.length;
@@ -958,8 +953,8 @@ export class PinballRenderer {
 
       const p0Base = this.project(f.pivotX, f.pivotY, 0);
       const p0Tip = this.project(tipX, tipY, 0);
-      const p1Base = this.project(f.pivotX, f.pivotY, 9);
-      const p1Tip = this.project(tipX, tipY, 9);
+      const p1Base = this.project(f.pivotX, f.pivotY, 10);
+      const p1Tip = this.project(tipX, tipY, 10);
 
       const angleScreen = Math.atan2(p1Tip.y - p1Base.y, p1Tip.x - p1Base.x);
       const nx = -Math.sin(angleScreen);
@@ -967,47 +962,48 @@ export class PinballRenderer {
       const rBase = f.baseRadius * p1Base.s;
       const rTip = f.tipRadius * p1Tip.s;
 
-      const traceCapsule = (bPt, tPt) => {
+      const traceCapsule = (bPt, tPt, expand = 0) => {
         ctx.beginPath();
-        ctx.moveTo(bPt.x + nx * rBase, bPt.y + ny * rBase);
-        ctx.lineTo(tPt.x + nx * rTip, tPt.y + ny * rTip);
-        ctx.arc(tPt.x, tPt.y, rTip, angleScreen + Math.PI * 0.5, angleScreen - Math.PI * 0.5, true);
-        ctx.lineTo(bPt.x - nx * rBase, bPt.y - ny * rBase);
-        ctx.arc(bPt.x, bPt.y, rBase, angleScreen - Math.PI * 0.5, angleScreen + Math.PI * 0.5, true);
+        ctx.moveTo(bPt.x + nx * (rBase + expand), bPt.y + ny * (rBase + expand));
+        ctx.lineTo(tPt.x + nx * (rTip + expand), tPt.y + ny * (rTip + expand));
+        ctx.arc(tPt.x, tPt.y, rTip + expand, angleScreen + Math.PI * 0.5, angleScreen - Math.PI * 0.5, true);
+        ctx.lineTo(bPt.x - nx * (rBase + expand), bPt.y - ny * (rBase + expand));
+        ctx.arc(bPt.x, bPt.y, rBase + expand, angleScreen - Math.PI * 0.5, angleScreen + Math.PI * 0.5, true);
         ctx.closePath();
       };
 
       ctx.save();
-      // 3D base body & contact shadow
-      ctx.fillStyle = '#381310';
-      traceCapsule(p0Base, p0Tip);
+      // Cast shadow on honey-maple wood
+      ctx.fillStyle = 'rgba(40, 20, 8, 0.36)';
+      traceCapsule({ x: p0Base.x + 3, y: p0Base.y + 5 }, { x: p0Tip.x + 3, y: p0Tip.y + 5 }, 1);
       ctx.fill();
 
-      // Top glossy chrome-and-lava flipper face
-      const grad = ctx.createLinearGradient(p1Base.x, p1Base.y, p1Tip.x, p1Tip.y);
-      grad.addColorStop(0, '#ffe27a');
-      grad.addColorStop(0.45, '#ffffff');
-      grad.addColorStop(1, f.id === 'upper-right' ? '#1cf0ff' : '#ff551a');
-      traceCapsule(p1Base, p1Tip);
-      ctx.fillStyle = grad;
+      // Classic red rubber sleeve rim
+      ctx.fillStyle = f.id === 'upper-right' ? '#1298b2' : '#d93222';
+      traceCapsule(p1Base, p1Tip, 1.5);
       ctx.fill();
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = '#241012';
+      ctx.strokeStyle = '#241610';
+      ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Brass/chrome pivot cap
-      ctx.beginPath();
-      ctx.arc(p1Base.x, p1Base.y, rBase * 0.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffae2b';
+      // Ivory/cream molded plastic flipper top
+      ctx.fillStyle = '#fff6e0';
+      traceCapsule(p1Base, p1Tip, -2.5);
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.4;
+
+      // Chrome pivot screw
+      ctx.beginPath();
+      ctx.arc(p1Base.x, p1Base.y, rBase * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = '#d4dce3';
+      ctx.fill();
+      ctx.strokeStyle = '#241610';
+      ctx.lineWidth = 1.3;
       ctx.stroke();
       ctx.restore();
     }
   }
 
-  /** Draw Twin 3D Elevated Chrome-Wireform & Translucent Neon Ramps with cast shadows & support posts! */
+  /** Draw Twin 3D Stainless-Steel Wireform Ramps with crisp cast shadows onto the maple wood! */
   drawRamps3D(ctx, ramps, time) {
     for (const ramp of ramps) {
       const groundPts = ramp.path.map((pt) => this.project(pt.x, pt.y, 0));
@@ -1029,15 +1025,15 @@ export class PinballRenderer {
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Cast shadow directly on the playfield deck at z=0!
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.46)';
-      ctx.lineWidth = ramp.width + 4;
+      // 1. Crisp soft shadow cast onto honey-maple playfield below!
+      ctx.strokeStyle = 'rgba(42, 22, 8, 0.32)';
+      ctx.lineWidth = ramp.width + 2;
       traceSmooth(groundPts);
       ctx.stroke();
 
-      // 2. Vertical chrome support posts connecting z=0 to z(t)
-      ctx.strokeStyle = '#a8a0a6';
-      ctx.lineWidth = 3.2;
+      // 2. Vertical bolted steel support stanchions (z=0 -> z(t))
+      ctx.strokeStyle = '#7c8791';
+      ctx.lineWidth = 3.6;
       for (const idx of [2, 4, 6, 7]) {
         const g = groundPts[idx];
         const e = elevPts[idx];
@@ -1048,24 +1044,14 @@ export class PinballRenderer {
         ctx.stroke();
       }
 
-      // 3. Outer glowing neon rail aura at elevation z(t)
-      ctx.shadowColor = ramp.color;
-      ctx.shadowBlur = 12 + ramp.flash * 14;
+      // 3. Clear tinted acrylic track bed (shows maple woodgrain underneath!)
+      ctx.globalAlpha = 0.24 + ramp.flash * 0.2;
       ctx.strokeStyle = ramp.color;
-      ctx.globalAlpha = 0.48 + ramp.flash * 0.34;
-      ctx.lineWidth = ramp.width + 2;
+      ctx.lineWidth = ramp.width - 2;
       traceSmooth(elevPts);
       ctx.stroke();
 
-      // 4. Smoked translucent glass deck
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 0.34 + ramp.flash * 0.14;
-      ctx.strokeStyle = '#181016';
-      ctx.lineWidth = ramp.width - 6;
-      traceSmooth(elevPts);
-      ctx.stroke();
-
-      // 5. Twin Gleaming Chrome Wireform Side Rails (offset normals along elevated spline)
+      // 4. Twin Mirror-Chrome Stainless Steel Wireform Side Rails
       for (const side of [-1, 1]) {
         const railPts = elevPts.map((pt, i) => {
           const prev = elevPts[Math.max(0, i - 1)];
@@ -1077,19 +1063,24 @@ export class PinballRenderer {
           const ny = (dx / len) * (ramp.width * 0.48) * side;
           return { x: pt.x + nx, y: pt.y + ny };
         });
-        ctx.globalAlpha = 0.92;
-        ctx.strokeStyle = ramp.railColor;
-        ctx.lineWidth = 2.6;
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#241610';
+        ctx.lineWidth = 5.2;
+        traceSmooth(railPts);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f2f7fc';
+        ctx.lineWidth = 3;
         traceSmooth(railPts);
         ctx.stroke();
       }
 
-      // 6. Animated directional energy chevrons along the ramp centerline
-      ctx.globalAlpha = 0.95;
-      ctx.strokeStyle = ramp.flash > 0.2 ? '#ffffff' : ramp.color;
-      ctx.lineWidth = 3;
-      ctx.setLineDash([9, 11]);
-      ctx.lineDashOffset = -time * 64;
+      // 5. Animated golden/white directional chase lights inside the ramp
+      ctx.globalAlpha = 0.92;
+      ctx.strokeStyle = ramp.flash > 0.2 ? '#ffffff' : '#ffe680';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([8, 12]);
+      ctx.lineDashOffset = -time * 62;
       traceSmooth(elevPts);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -1097,45 +1088,45 @@ export class PinballRenderer {
     }
   }
 
-  /** Draw Specular Steel Pinball projected at (x, y, z) with real separated ground shadow at z=0! */
+  /** Draw Mirror-Chrome Steel Pinball with sky/wood reflections and real ground shadow! */
   drawBall3D(ctx, ball, multiballActive) {
     const pGround = this.project(ball.x, ball.y, 0);
     const pBall = this.project(ball.x, ball.y, (ball.z || 0) + 6);
     const r = ball.radius * pBall.s;
 
     ctx.save();
-    // Luminous comet trail
-    const trailRGB = ball.elevated ? '28, 240, 255' : multiballActive ? '255, 190, 64' : '255, 115, 36';
+    // Subtle luminous speed streak
+    const trailRGB = ball.elevated ? '36, 208, 230' : multiballActive ? '245, 166, 35' : '255, 255, 255';
     for (let i = ball.trail.length - 1; i >= 1; i--) {
       const tPt = ball.trail[i];
       const sp = this.project(tPt.x, tPt.y, (tPt.z || 0) + 6);
       const frac = 1 - i / ball.trail.length;
-      ctx.fillStyle = `rgba(${trailRGB}, ${(frac * 0.48).toFixed(2)})`;
+      ctx.fillStyle = `rgba(${trailRGB}, ${(frac * 0.42).toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(sp.x, sp.y, r * (0.35 + 0.58 * frac), 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, r * (0.35 + 0.56 * frac), 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Ground shadow at z=0 (separates visibly when ball climbs a 3D ramp!)
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+    // Real ground drop shadow at z=0
+    ctx.fillStyle = 'rgba(42, 20, 8, 0.44)';
     ctx.beginPath();
-    ctx.ellipse(pGround.x + 3, pGround.y + 4, r * 0.96, r * 0.78, 0, 0, Math.PI * 2);
+    ctx.ellipse(pGround.x + 4, pGround.y + 5, r * 0.96, r * 0.78, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // High-contrast specular chrome sphere
-    const grad = ctx.createRadialGradient(pBall.x - r * 0.36, pBall.y - r * 0.36, r * 0.1, pBall.x, pBall.y, r);
+    // Mirror-chrome steel sphere with crisp bright studio highlight + warm wood bounce
+    const grad = ctx.createRadialGradient(pBall.x - r * 0.36, pBall.y - r * 0.36, r * 0.08, pBall.x, pBall.y, r);
     grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.28, '#f0f7ff');
-    grad.addColorStop(0.62, '#9ca8ba');
-    grad.addColorStop(0.88, '#4a3d45');
-    grad.addColorStop(1, '#1a1216');
+    grad.addColorStop(0.26, '#edf5fc');
+    grad.addColorStop(0.58, '#8c99a8');
+    grad.addColorStop(0.84, '#4e4742');
+    grad.addColorStop(1, '#241b16');
 
     ctx.beginPath();
     ctx.arc(pBall.x, pBall.y, r, 0, Math.PI * 2);
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.lineWidth = 1.4;
-    ctx.strokeStyle = ball.elevated ? '#1cf0ff' : '#fff3db';
+    ctx.strokeStyle = '#241610';
     ctx.stroke();
     ctx.restore();
   }
@@ -1146,7 +1137,7 @@ export class PinballRenderer {
       ctx.save();
       ctx.strokeStyle = sw.color;
       ctx.globalAlpha = Math.max(0, sw.alpha);
-      ctx.lineWidth = 3.8 * sw.alpha;
+      ctx.lineWidth = 4 * sw.alpha;
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, sw.radius * p.s, sw.radius * p.s * 0.9, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -1176,7 +1167,7 @@ export class PinballRenderer {
       ctx.font = '900 18px "Trebuchet MS", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 4.5;
-      ctx.strokeStyle = 'rgba(10, 5, 6, 0.95)';
+      ctx.strokeStyle = '#241610';
       ctx.strokeText(pop.text, p.x, p.y);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, p.x, p.y);
@@ -1184,40 +1175,39 @@ export class PinballRenderer {
     }
   }
 
-  /** Front chrome lockdown bar & subtle diagonal arcade glass reflection sheen. */
   drawLockdownBarAndGlass(ctx) {
     ctx.save();
-    // Subtle diagonal glass reflection streak across top-left to mid-right
-    const glare = ctx.createLinearGradient(80, 0, 540, 480);
+    // Subtle sunlit diagonal arcade glass glare streak
+    const glare = ctx.createLinearGradient(70, 0, 560, 490);
     glare.addColorStop(0, 'rgba(255, 255, 255, 0)');
-    glare.addColorStop(0.42, 'rgba(255, 255, 255, 0.045)');
-    glare.addColorStop(0.49, 'rgba(255, 255, 255, 0.015)');
+    glare.addColorStop(0.41, 'rgba(255, 255, 255, 0.085)');
+    glare.addColorStop(0.48, 'rgba(255, 255, 255, 0.02)');
     glare.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = glare;
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H - 22);
 
-    // Brushed chrome lockdown bar across bottom of cabinet
+    // Mirror-chrome front lockdown bar with rivets
     const barGrad = ctx.createLinearGradient(0, CANVAS_H - 22, 0, CANVAS_H);
-    barGrad.addColorStop(0, '#e8e2e6');
-    barGrad.addColorStop(0.35, '#8f868c');
-    barGrad.addColorStop(0.75, '#423a40');
-    barGrad.addColorStop(1, '#221c20');
+    barGrad.addColorStop(0, '#ffffff');
+    barGrad.addColorStop(0.32, '#c8d0d8');
+    barGrad.addColorStop(0.72, '#7d8690');
+    barGrad.addColorStop(1, '#474e56');
     ctx.fillStyle = barGrad;
     ctx.fillRect(0, CANVAS_H - 22, CANVAS_W, 22);
-    ctx.fillStyle = '#fff5d6';
-    ctx.fillRect(0, CANVAS_H - 22, CANVAS_W, 2);
+    ctx.fillStyle = '#241610';
+    ctx.fillRect(0, CANVAS_H - 23, CANVAS_W, 2);
     ctx.restore();
   }
 
   drawModeRibbon(ctx, text, borderColor, textColor, time) {
     ctx.save();
-    const pulse = 0.88 + 0.12 * Math.sin(time * 9);
+    const pulse = 0.9 + 0.1 * Math.sin(time * 9);
     ctx.globalAlpha = pulse;
-    ctx.fillStyle = 'rgba(20, 8, 10, 0.92)';
+    ctx.fillStyle = 'rgba(36, 22, 16, 0.92)';
     ctx.strokeStyle = borderColor;
-    ctx.lineWidth = 2.8;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(108, 14, 424, 34, 8);
+    ctx.roundRect(102, 14, 436, 34, 8);
     ctx.fill();
     ctx.stroke();
 
@@ -1229,9 +1219,30 @@ export class PinballRenderer {
     ctx.restore();
   }
 
-  drawOverlay(ctx, phase, missions, time) {
+  /** Sleek non-blocking attract-mode launch pill (keeps entire playfield visible!). */
+  drawAttractBanner(ctx, time) {
+    const pulse = 0.85 + 0.15 * Math.sin(time * 5);
     ctx.save();
-    ctx.fillStyle = 'rgba(10, 5, 7, 0.58)';
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = 'rgba(36, 22, 16, 0.92)';
+    ctx.strokeStyle = '#ffd35c';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(148, 560, 344, 44, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff6dc';
+    ctx.font = '900 15px "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PRESS SPACE OR CLICK TO LAUNCH', 320, 582);
+    ctx.restore();
+  }
+
+  drawOverlay(ctx, phase, missions) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(36, 20, 12, 0.56)';
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
     const cardX = 104;
@@ -1240,11 +1251,11 @@ export class PinballRenderer {
     const cardH = 346;
 
     const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
-    cardGrad.addColorStop(0, 'rgba(42, 18, 18, 0.95)');
-    cardGrad.addColorStop(1, 'rgba(16, 10, 14, 0.97)');
+    cardGrad.addColorStop(0, '#fffaf0');
+    cardGrad.addColorStop(1, '#f0dfc0');
     ctx.fillStyle = cardGrad;
-    ctx.strokeStyle = '#ffae2b';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#e03e2d';
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.roundRect(cardX, cardY, cardW, cardH, 16);
     ctx.fill();
@@ -1253,64 +1264,35 @@ export class PinballRenderer {
     ctx.textAlign = 'center';
     const cx = CANVAS_W * 0.5;
 
-    if (phase === 'title') {
-      ctx.fillStyle = '#ffe27a';
-      ctx.font = '900 36px "Trebuchet MS", sans-serif';
-      ctx.fillText('MAGMA REACTOR', cx, cardY + 64);
-
-      ctx.fillStyle = '#1cf0ff';
-      ctx.font = '900 13px "Courier New", monospace';
-      ctx.fillText('2.5D VOLCANIC FORGE PINBALL', cx, cardY + 90);
-
-      ctx.fillStyle = '#f5e4dc';
-      ctx.font = '700 14px "Trebuchet MS", sans-serif';
-      ctx.fillText('Smash the 3D Reactor Boss to Trigger Meltdown Multiball', cx, cardY + 136);
-      ctx.fillText('Use the 3rd Upper Flipper for Cross-Table Ramp Chains', cx, cardY + 162);
-      ctx.fillText('Complete M-A-G Rollovers to Boost Multiplier (8X)', cx, cardY + 188);
-
-      const glow = 0.8 + 0.2 * Math.sin(time * 5);
-      ctx.globalAlpha = glow;
-      ctx.fillStyle = '#ff6e1c';
-      ctx.beginPath();
-      ctx.roundRect(cx - 132, cardY + 236, 264, 52, 10);
-      ctx.fill();
-      ctx.strokeStyle = '#fff3c4';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-
-      ctx.fillStyle = '#1a0602';
-      ctx.font = '900 18px "Trebuchet MS", sans-serif';
-      ctx.fillText('PRESS ENTER OR CLICK', cx, cardY + 268);
-    } else if (phase === 'paused') {
-      ctx.fillStyle = '#1cf0ff';
+    if (phase === 'paused') {
+      ctx.fillStyle = '#0f7d94';
       ctx.font = '900 34px "Trebuchet MS", sans-serif';
       ctx.fillText('PAUSED', cx, cardY + 120);
-      ctx.fillStyle = '#f5e4dc';
-      ctx.font = '700 16px "Trebuchet MS", sans-serif';
+      ctx.fillStyle = '#3d2217';
+      ctx.font = '800 16px "Trebuchet MS", sans-serif';
       ctx.fillText('Press P or Enter to Resume Play', cx, cardY + 178);
     } else if (phase === 'gameover') {
-      ctx.fillStyle = '#ff6e1c';
+      ctx.fillStyle = '#e03e2d';
       ctx.font = '900 34px "Trebuchet MS", sans-serif';
       ctx.fillText('GAME OVER', cx, cardY + 56);
 
-      ctx.fillStyle = '#c4a8a0';
-      ctx.font = '800 12px "Courier New", monospace';
-      ctx.fillText('FINAL SCORE', cx, cardY + 86);
+      ctx.fillStyle = '#7a4b2a';
+      ctx.font = '900 12px "Courier New", monospace';
+      ctx.fillText('FINAL BOARDWALK SCORE', cx, cardY + 86);
 
-      ctx.fillStyle = '#ffe27a';
+      ctx.fillStyle = '#241610';
       ctx.font = '900 42px "Courier New", monospace';
       ctx.fillText(missions.score.toLocaleString(), cx, cardY + 132);
 
-      ctx.fillStyle = '#1cf0ff';
+      ctx.fillStyle = '#0f7d94';
       ctx.font = '900 12px "Courier New", monospace';
-      ctx.fillText('— HIGH SCORES —', cx, cardY + 166);
+      ctx.fillText('— BOARDWALK CHAMPIONS —', cx, cardY + 166);
 
       const top3 = missions.highScores.slice(0, 3);
       top3.forEach((entry, idx) => {
         const y = cardY + 194 + idx * 24;
-        ctx.fillStyle = entry.isCurrent ? '#ffe27a' : '#f0ded6';
-        ctx.font = entry.isCurrent ? '900 14.5px "Courier New", monospace' : '700 14px "Courier New", monospace';
+        ctx.fillStyle = entry.isCurrent ? '#e03e2d' : '#3b2014';
+        ctx.font = entry.isCurrent ? '900 15px "Courier New", monospace' : '800 14px "Courier New", monospace';
         ctx.textAlign = 'left';
         ctx.fillText(`${idx + 1}. ${entry.name}`, cardX + 64, y);
         ctx.textAlign = 'right';
@@ -1318,15 +1300,15 @@ export class PinballRenderer {
       });
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#1cf0ff';
+      ctx.fillStyle = '#1298b2';
       ctx.beginPath();
       ctx.roundRect(cx - 128, cardY + 268, 256, 48, 10);
       ctx.fill();
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = '#241610';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = '#041a22';
+      ctx.fillStyle = '#ffffff';
       ctx.font = '900 17px "Trebuchet MS", sans-serif';
       ctx.fillText('PLAY AGAIN (ENTER)', cx, cardY + 298);
     }

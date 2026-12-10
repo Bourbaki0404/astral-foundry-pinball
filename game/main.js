@@ -28,7 +28,7 @@ const ui = {
   dmdBanner: document.getElementById('dmd-banner'),
   dmdMult: document.getElementById('dmd-mult'),
   dmdCombo: document.getElementById('dmd-combo'),
-  dmdLock: document.getElementById('dmd-lock'),
+  dmdTilt: document.getElementById('dmd-tilt'),
   bossPhaseTag: document.getElementById('boss-phase-tag'),
   bossHpFill: document.getElementById('boss-hp-fill'),
   bossHpText: document.getElementById('boss-hp-text'),
@@ -388,13 +388,13 @@ function syncHud() {
   ui.dmdBanner.textContent = m.bannerText;
   ui.dmdMult.textContent = `${m.multiplier}X`;
   ui.dmdCombo.textContent = `${m.comboCount}`;
-  ui.dmdLock.textContent = `${m.locksCollected}/3`;
+  if (ui.dmdTilt) ui.dmdTilt.textContent = `${m.tiltWarnings}/3`;
 
   if (ui.bossHpFill && ui.bossHpText && ui.bossPhaseTag) {
     const pct = Math.max(0, Math.min(100, (m.bossHp / m.bossMaxHp) * 100));
     ui.bossHpFill.style.width = `${m.multiballActive ? 100 : pct}%`;
-    ui.bossHpText.textContent = m.multiballActive ? 'MELTDOWN ACTIVE!' : `${m.bossHp} / ${m.bossMaxHp} HITS`;
-    ui.bossPhaseTag.textContent = m.multiballActive ? 'MELTDOWN' : m.bossHp <= 2 ? 'CRITICAL' : 'SHIELDED';
+    ui.bossHpText.textContent = m.multiballActive ? 'HARBOR FRENZY!' : `${m.bossHp} / ${m.bossMaxHp} HITS`;
+    ui.bossPhaseTag.textContent = m.multiballActive ? 'FRENZY' : m.bossHp <= 2 ? 'LIT!' : 'ARMED';
     ui.bossPhaseTag.classList.toggle('meltdown', m.multiballActive);
   }
 

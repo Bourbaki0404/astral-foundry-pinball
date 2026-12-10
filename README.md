@@ -1,20 +1,13 @@
-# MAGMA REACTOR — 2.5D Volcanic Forge Pinball
+# PACIFIC GRAND '78 — Golden-Hour Boardwalk Mechanical Pinball
 
 [![make.fun · best-pinball-game-20261208-1600](https://make.fun/badge/best-pinball-game-20261208-1600.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![rank](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![reward](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 
-**MAGMA REACTOR** is an original, 100% offline **2.5D HTML5 Canvas volcanic-forge arcade pinball game** built for make.fun's `best-pinball-game-20261208-1600` competition.
+**PACIFIC GRAND '78** is an original, 100% offline **2.5D sunlit mechanical boardwalk arcade pinball game** built for make.fun's `best-pinball-game-20261208-1600` competition.
 
 ## Features
-- **True 2.5D Perspective Renderer (`game/renderer.js`)**: Projects logical playfield coordinates and 3D elevation (`z`) into an angled arcade pinball cabinet with 3D metallic sidewalls, chrome lockdown bar, diagonal glass reflection sheen, sculpted 3D-extruded pop bumpers, and separated ball drop shadows when climbing elevated ramps.
-- **Central 3D Mechanical Boss & 3-Flipper Layout (`game/table.js`)**: Smash the rotating armored **Magma Core Reactor Boss** (5-hit shield -> **Core Meltdown 3-Ball Multiball**), chain shots with the **3rd upper-right cross-shot flipper**, ride **twin 3D chrome-wireform & neon-glass ramps** (`Lava Loop` & `Cryo Turbine`) with cast shadows and support posts, sweep 6 thermal drop targets, spin the left-orbit spinner, and light `M-A-G` top rollovers.
-- **Sub-stepped Continuous 2D Rigid-Body Physics (`game/physics.js`)**: 8-substep swept circle-segment & rotating tapered-flipper angular-velocity impulse physics, ball-to-ball multiball collisions, 3D ramp spline elevation, coiled spring plunger, and table nudge with tilt protection.
-- **Deep Pinball Ruleset & Procedural WebAudio (`game/missions.js`, `game/audio.js`)**: `1X–8X` bonus multiplier ladder, Core Meltdown 3-ball multiball with 2x Jackpots, Skill Shot, Ball Save, laser kickback, `localStorage` high scores, and 100% offline procedural WebAudio SFX.
-
-## Controls
-- **Left Flipper**: `←`, `Z`, `Left Shift`, or `◄ LEFT`
-- **Right + 3rd Upper Flipper**: `→`, `/`, `Right Shift`, or `RIGHT ►`
-- **Plunger Launch**: Hold & release `Space` or `HOLD TO LAUNCH`
-- **Table Nudge**: `↑` or `X` (3 warnings trigger `TILT`)
-- **Pause / Audio**: `P` / `M`
+- **Sunlit Lacquered Maple Woodgrain & Walnut-Chrome 2.5D Cabinet (`game/renderer.js`)**: Projects logical playfield coordinates and 3D height (`z`) into a realistic arcade pinball perspective with procedural honey-maple woodgrain, vintage silk-screened boardwalk art, walnut 3D side walls, brushed chrome lockdown bar, diagonal glass glare sheen, and crisp cast shadows on the maple deck.
+- **3D Mechanical Lighthouse Toy & 3-Flipper Layout (`game/table.js`)**: Red-and-white striped **Grand Lighthouse Beacon** with a rotating golden spotlight beam and 5-hit charge ring triggering **Harbor Frenzy 3-Ball Multiball**, **3rd upper-right mini-flipper** for cross-table ramp combos, twin **stainless-steel wireform ramps** (`Boardwalk Loop` & `Pier Express`) on bolted steel stanchions, vintage enamel mushroom pop bumpers (`SURF`, `WAVE`, `GOLD`), white-rubber striped slingshots, 6 pier drop targets, top `S-U-N` rollovers, left-orbit spinner, and laser kickback.
+- **Sub-stepped Continuous 2D Rigid-Body Physics (`game/physics.js`)**: 8-substep swept circle-segment & rotating tapered-flipper angular-velocity impulse physics, ball-to-ball multiball collisions, 3D ramp elevation splines, coiled steel plunger, and table nudge with tilt-bob protection.
+- **Deep Boardwalk Ruleset & Procedural WebAudio (`game/missions.js`, `game/audio.js`)**: `1X–8X` bonus multiplier ladder, Harbor Frenzy 3-Ball Multiball with 2x Jackpots, Skill Shot, Ball Save, `localStorage` Boardwalk Champions leaderboard, and 100% offline procedural WebAudio foley & arcade synth.
