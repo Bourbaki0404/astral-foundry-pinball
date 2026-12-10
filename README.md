@@ -1,13 +1,20 @@
-# PACIFIC GRAND '78 — Golden-Hour Boardwalk Mechanical Pinball
+# PACIFIC GRAND '78 — Widebody Boardwalk Mechanical Pinball
 
 [![make.fun · best-pinball-game-20261208-1600](https://make.fun/badge/best-pinball-game-20261208-1600.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![rank](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![reward](https://make.fun/badge/best-pinball-game-20261208-1600/Bourbaki0404/astral-foundry-pinball/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 
-**PACIFIC GRAND '78** is an original, 100% offline **2.5D sunlit mechanical boardwalk arcade pinball game** built for make.fun's `best-pinball-game-20261208-1600` competition.
+**PACIFIC GRAND '78** is an original, 100% offline **Widebody Boardwalk Mechanical Pinball** game featuring dynamic Golden-Hour / Harbor-Storm lighting, twin elevated stainless-steel wireform ramps, a 3D mechanical Lighthouse tower with a sweeping searchlight beam, and 3-ball Harbor Storm Multiball.
 
-## Features
-- **Sunlit Lacquered Maple Woodgrain & Walnut-Chrome 2.5D Cabinet (`game/renderer.js`)**: Projects logical playfield coordinates and 3D height (`z`) into a realistic arcade pinball perspective with procedural honey-maple woodgrain, vintage silk-screened boardwalk art, walnut 3D side walls, brushed chrome lockdown bar, diagonal glass glare sheen, and crisp cast shadows on the maple deck.
-- **3D Mechanical Lighthouse Toy & 3-Flipper Layout (`game/table.js`)**: Red-and-white striped **Grand Lighthouse Beacon** with a rotating golden spotlight beam and 5-hit charge ring triggering **Harbor Frenzy 3-Ball Multiball**, **3rd upper-right mini-flipper** for cross-table ramp combos, twin **stainless-steel wireform ramps** (`Boardwalk Loop` & `Pier Express`) on bolted steel stanchions, vintage enamel mushroom pop bumpers (`SURF`, `WAVE`, `GOLD`), white-rubber striped slingshots, 6 pier drop targets, top `S-U-N` rollovers, left-orbit spinner, and laser kickback.
-- **Sub-stepped Continuous 2D Rigid-Body Physics (`game/physics.js`)**: 8-substep swept circle-segment & rotating tapered-flipper angular-velocity impulse physics, ball-to-ball multiball collisions, 3D ramp elevation splines, coiled steel plunger, and table nudge with tilt-bob protection.
-- **Deep Boardwalk Ruleset & Procedural WebAudio (`game/missions.js`, `game/audio.js`)**: `1X–8X` bonus multiplier ladder, Harbor Frenzy 3-Ball Multiball with 2x Jackpots, Skill Shot, Ball Save, `localStorage` Boardwalk Champions leaderboard, and 100% offline procedural WebAudio foley & arcade synth.
+## Modular Source Architecture (`game/src/`)
+- `src/main.js` — `PinballCabinetApp`, fixed-timestep loop, keyboard & mouse cabinet controls
+- `src/table/layout.js` — Widebody geometry, 3-flipper assemblies (dual main + 3rd upper-right flipper), elevated wireform ramp splines, Lighthouse tower & drop-target banks
+- `src/physics/solver.js` — 8-substep continuous rigid-body solver, slope gravity, coiled spring plunger, cabinet nudge & tilt-bob
+- `src/physics/collisions.js` — Swept segment hits, rotating tapered-flipper angular impulse, pop bumper solenoids, slingshot kickers, drop targets & orbit spinner
+- `src/physics/ramps.js` — Elevated ramp gate entry, 3D spline motion (`x, y, z`), and return-feed release
+- `src/rules/modes.js` — `BoardwalkRulesEngine`, Skill Shot, flipper-shifted `S-U-N` rollovers (`1X–8X`), Harbor Storm 3-Ball Multiball, Grand Lighthouse Wizard Mode, end-of-ball bonus tally & `localStorage` champions
+- `src/render/playfield-art.js` — Widebody 2.5D perspective projection & offscreen honey-maple boardwalk artwork
+- `src/render/hardware.js` — Walnut-and-chrome cabinet, ribbed pop bumpers, 3D Lighthouse sculpture, tubular stainless wireform ramps with cross-ties & cast shadows, 3 sculpted flippers, and mirror-chrome pinballs
+- `src/render/lighting.js` — Dynamic Golden-Hour / Midnight-Storm GI, volumetric Lighthouse searchlight cone, translucent acrylic inserts, shockwaves & glass glare
+- `src/render/dmd.js` — Integrated Amber Dot-Matrix Display (DMD), dark-walnut mission rail HUD & smoked-glass bonus summary
+- `src/audio/synth.js` — 100% offline procedural WebAudio solenoid & arcade foley synthesizer

@@ -1,10 +1,10 @@
 /**
- * audio.js — 100% offline procedural WebAudio synthesizer for ASTRAL FOUNDRY.
- * Generates mechanical solenoid thuds, pop bumper chimes, slingshot snaps,
- * ascending ramp sweeps, spinner ticks, multiball fanfares, and drain tones.
+ * audio/synth.js — 100% offline procedural WebAudio foley & arcade synthesizer
+ * for PACIFIC GRAND '78 (solenoid clacks, mushroom bumper bells, wireform whoosh,
+ * drop-target snaps, spinner ticks, and Lighthouse harbor bell fanfare).
  */
 
-export class PinballAudio {
+export class PinballSolenoidSynth {
   constructor() {
     this.ctx = null;
     this.enabled = true;
@@ -28,14 +28,14 @@ export class PinballAudio {
     return this.enabled;
   }
 
-  playFlipper(up = true) {
+  playFlipperClack(up = true) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(up ? 155 : 95, now);
+    osc.frequency.setValueAtTime(up ? 165 : 95, now);
     osc.frequency.exponentialRampToValueAtTime(up ? 58 : 42, now + 0.045);
     gain.gain.setValueAtTime(up ? 0.16 : 0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
@@ -45,41 +45,41 @@ export class PinballAudio {
     osc.stop(now + 0.055);
   }
 
-  playBumper(pitchOffset = 0) {
+  playBumperSolenoid(pitchIndex = 0) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const base = 360 + pitchOffset * 85;
+    const base = 390 + pitchIndex * 90;
     const osc = ctx.createOscillator();
-    const harm = ctx.createOscillator();
+    const bell = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    harm.type = 'triangle';
+    bell.type = 'triangle';
     osc.frequency.setValueAtTime(base, now);
-    osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.04);
-    osc.frequency.exponentialRampToValueAtTime(base * 0.72, now + 0.14);
-    harm.frequency.setValueAtTime(base * 2.0, now);
-    gain.gain.setValueAtTime(0.18, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.4, now + 0.035);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.78, now + 0.14);
+    bell.frequency.setValueAtTime(base * 2.0, now);
+    gain.gain.setValueAtTime(0.17, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
     osc.connect(gain);
-    harm.connect(gain);
+    bell.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    harm.start(now);
+    bell.start(now);
     osc.stop(now + 0.16);
-    harm.stop(now + 0.16);
+    bell.stop(now + 0.16);
   }
 
-  playSlingshot() {
+  playSlingshotSnap() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.setValueAtTime(245, now);
     osc.frequency.exponentialRampToValueAtTime(92, now + 0.075);
-    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.setValueAtTime(0.13, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -87,7 +87,7 @@ export class PinballAudio {
     osc.stop(now + 0.085);
   }
 
-  playRamp(combo = 1) {
+  playWireformWhoosh(combo = 1) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -108,15 +108,15 @@ export class PinballAudio {
     });
   }
 
-  playDropTarget() {
+  playDropTargetDrop() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'square';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+    osc.frequency.setValueAtTime(530, now);
+    osc.frequency.exponentialRampToValueAtTime(790, now + 0.06);
     gain.gain.setValueAtTime(0.09, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
     osc.connect(gain);
@@ -125,14 +125,14 @@ export class PinballAudio {
     osc.stop(now + 0.095);
   }
 
-  playSpinnerTick() {
+  playSpinnerWhir() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(1180, now);
+    osc.frequency.setValueAtTime(1220, now);
     gain.gain.setValueAtTime(0.05, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
     osc.connect(gain);
@@ -141,7 +141,7 @@ export class PinballAudio {
     osc.stop(now + 0.03);
   }
 
-  playMultiballFanfare() {
+  playLighthouseBellFanfare() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -149,28 +149,28 @@ export class PinballAudio {
     chord.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sawtooth';
+      osc.type = 'triangle';
       const t = now + i * 0.065;
       osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.09, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(t);
-      osc.stop(t + 0.35);
+      osc.stop(t + 0.38);
     });
   }
 
-  playLaunch(power = 0.8) {
+  playPlungerLaunch(power = 0.8) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(110, now);
-    osc.frequency.exponentialRampToValueAtTime(260 + power * 240, now + 0.14);
-    gain.gain.setValueAtTime(0.16, now);
+    osc.frequency.setValueAtTime(115, now);
+    osc.frequency.exponentialRampToValueAtTime(270 + power * 240, now + 0.14);
+    gain.gain.setValueAtTime(0.15, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -178,39 +178,15 @@ export class PinballAudio {
     osc.stop(now + 0.17);
   }
 
-  playBossHit(meltdown = false) {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const sub = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sawtooth';
-    sub.type = 'sine';
-    osc.frequency.setValueAtTime(meltdown ? 640 : 280, now);
-    osc.frequency.exponentialRampToValueAtTime(meltdown ? 140 : 110, now + 0.22);
-    sub.frequency.setValueAtTime(92, now);
-    sub.frequency.exponentialRampToValueAtTime(42, now + 0.24);
-    gain.gain.setValueAtTime(0.2, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-    osc.connect(gain);
-    sub.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    sub.start(now);
-    osc.stop(now + 0.26);
-    sub.stop(now + 0.26);
-  }
-
-  playDrain() {
+  playDrainTone() {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(220, now);
-    osc.frequency.exponentialRampToValueAtTime(62, now + 0.36);
+    osc.frequency.setValueAtTime(215, now);
+    osc.frequency.exponentialRampToValueAtTime(64, now + 0.36);
     gain.gain.setValueAtTime(0.11, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
     osc.connect(gain);

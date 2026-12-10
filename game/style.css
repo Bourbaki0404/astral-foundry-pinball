@@ -1,21 +1,4 @@
-/* Pacific Grand '78 — Golden-Hour Walnut & Chrome Boardwalk Arcade Stylesheet */
-
-:root {
-  --walnut-dark: #2c1810;
-  --walnut-mid: #4a2819;
-  --walnut-light: #6d3d25;
-  --cream-panel: #fbf3e2;
-  --cream-edge: #e5d0aa;
-  --coral-red: #e03e2d;
-  --sunset-gold: #f5a623;
-  --ocean-teal: #128ca3;
-  --ocean-bright: #24c6dc;
-  --chrome-hi: #f4f6f8;
-  --chrome-mid: #9ea7b0;
-  --dmd-amber: #ffae2b;
-  --dmd-hot: #ffe27a;
-  --ink-dark: #241610;
-}
+/* Pacific Grand '78 — Full-Frame Widebody Boardwalk Pinball Cabinet Stylesheet */
 
 * {
   box-sizing: border-box;
@@ -30,488 +13,91 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 18%, #6e3f24 0%, #3a1f14 48%, #1d0f0a 100%);
-  color: var(--ink-dark);
+  background: #140b07;
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-.cabinet-shell {
-  width: 100%;
-  height: 100%;
-  max-width: 1340px;
-  margin: 0 auto;
-  padding: 10px 14px;
-  display: grid;
-  grid-template-columns: 266px minmax(520px, 660px) 286px;
-  gap: 14px;
-  align-items: center;
-  justify-content: center;
-}
-
-.side-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  height: 100%;
-  max-height: 780px;
-  justify-content: space-between;
-}
-
-/* Vintage Illuminated Backglass Marquee */
-.backglass-card {
+.arcade-stage {
   position: relative;
-  padding: 13px 12px 12px;
-  border-radius: 14px;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(255, 224, 130, 0.45), transparent 62%),
-    linear-gradient(160deg, #128ca3 0%, #0b5a6e 56%, #1c3144 100%);
-  border: 3px solid #f4d078;
-  box-shadow:
-    inset 0 0 18px rgba(255, 240, 190, 0.3),
-    0 8px 20px rgba(0, 0, 0, 0.48);
-  text-align: center;
-}
-
-.emblem-crest {
-  width: 42px;
-  height: 42px;
-  margin: 0 auto 6px;
-  position: relative;
-  border-radius: 50%;
-  border: 2.5px solid #fff3cf;
-  background: linear-gradient(180deg, #ffb830 0%, #e03e2d 62%, #0e6f84 62%, #094554 100%);
-  box-shadow: 0 0 12px rgba(255, 198, 72, 0.65);
-  overflow: hidden;
-}
-
-.crest-sun {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff5c8;
-  top: 7px;
-  left: 9.5px;
-}
-
-.crest-wave {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 13px;
-  background: repeating-linear-gradient(90deg, #24c6dc 0 8px, #0d6c80 8px 16px);
-}
-
-.game-title {
-  font-size: 28px;
-  line-height: 0.94;
-  letter-spacing: 2.5px;
-  font-weight: 900;
-  color: #fff6db;
-  text-shadow:
-    0 2px 0 #9c2418,
-    0 4px 12px rgba(0, 0, 0, 0.45);
-}
-
-.game-title span {
-  font-size: 25px;
-  letter-spacing: 3px;
-  color: #ffd35c;
-  text-shadow:
-    0 2px 0 #7a3e08,
-    0 0 14px rgba(255, 210, 90, 0.55);
-}
-
-.game-subtitle {
-  margin-top: 5px;
-  font-size: 9.5px;
-  letter-spacing: 1.8px;
-  color: #dff7fa;
-  font-weight: 800;
-}
-
-/* Tactile Warm-Cream & Brass Instruction Cards */
-.panel-card {
-  background: linear-gradient(180deg, #fffaf0 0%, #f3e4c6 100%);
-  border: 2px solid #c79850;
-  border-radius: 12px;
-  padding: 10px 12px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 6px 16px rgba(0, 0, 0, 0.36);
-}
-
-.panel-heading {
-  font-size: 11px;
-  letter-spacing: 1.7px;
-  color: #9c2a1c;
-  margin-bottom: 7px;
-  font-weight: 900;
-  border-bottom: 1.5px solid rgba(156, 42, 28, 0.22);
-  padding-bottom: 4px;
-}
-
-/* Lighthouse Beacon Bar */
-.boss-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.boss-header .panel-heading {
-  margin-bottom: 0;
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.boss-tag {
-  font-family: "Courier New", Consolas, monospace;
-  font-size: 10px;
-  font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #e03e2d;
-  color: #fff8eb;
-}
-
-.boss-tag.meltdown {
-  background: #128ca3;
-  color: #ffffff;
-}
-
-.boss-bar-track {
-  width: 100%;
-  height: 12px;
-  background: #3d2418;
-  border: 1.5px solid #9c6b32;
-  border-radius: 6px;
-  overflow: hidden;
-  margin-bottom: 5px;
-}
-
-.boss-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #e03e2d 0%, #f5a623 55%, #ffe680 100%);
-  transition: width 0.15s ease;
-}
-
-.boss-meta {
-  display: flex;
-  justify-content: space-between;
-  font-family: "Courier New", Consolas, monospace;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #543220;
-}
-
-.mission-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.mission-item {
-  display: grid;
-  grid-template-columns: 11px 1fr auto;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #2f1a12;
-  padding: 4px 6px;
-  border-radius: 6px;
-  background: rgba(168, 126, 72, 0.16);
-}
-
-.mission-led {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #c7b08e;
-  border: 1.5px solid #7d5b34;
-}
-
-.mission-item.lit .mission-led {
-  background: #18b8cf;
-  border-color: #085466;
-  box-shadow: 0 0 8px rgba(24, 184, 207, 0.8);
-}
-
-.mission-item.complete .mission-led {
-  background: #e03e2d;
-  border-color: #7d150c;
-  box-shadow: 0 0 8px rgba(224, 62, 45, 0.8);
-}
-
-.mission-prog {
-  font-family: "Courier New", Consolas, monospace;
-  font-weight: 900;
-  font-size: 11.5px;
-  color: #0e6f84;
-}
-
-.multiplier-ladder {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
-}
-
-.mult-pip {
-  text-align: center;
-  padding: 5px 0;
-  border-radius: 6px;
-  font-family: "Courier New", Consolas, monospace;
-  font-weight: 900;
-  font-size: 13px;
-  background: #e8d4b2;
-  border: 1.5px solid #b58c52;
-  color: #7a5834;
-}
-
-.mult-pip.active {
-  background: linear-gradient(180deg, #ffba38 0%, #d93b26 100%);
-  border-color: #7d190c;
-  color: #fffaf0;
-  box-shadow: 0 2px 8px rgba(217, 59, 38, 0.45);
-}
-
-.controls-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 9px;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: #4d2e1e;
-}
-
-.key-combo {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.controls-grid kbd {
-  display: inline-block;
-  padding: 1.5px 5px;
-  border-radius: 4px;
-  background: #3d2217;
-  border: 1px solid #8a5b32;
-  color: #fff6e6;
-  font-family: "Courier New", Consolas, monospace;
-  font-size: 10.5px;
-  font-weight: 800;
-}
-
-/* Center Brushed-Chrome & Walnut Cabinet Bezel */
-.playfield-stage {
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.cabinet-bezel {
-  padding: 8px;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #f2f5f7 0%, #7d868f 22%, #ffffff 48%, #636b73 76%, #d2d8de 100%);
-  box-shadow:
-    inset 0 0 0 2px #4a2819,
-    0 20px 44px rgba(0, 0, 0, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: radial-gradient(circle at 50% 25%, #3d2112 0%, #1c0f09 62%, #0d0704 100%);
 }
 
 #pinball-canvas {
   display: block;
-  width: auto;
-  height: min(calc(100vh - 34px), 764px);
-  aspect-ratio: 640 / 780;
-  border-radius: 11px;
-  background: #2c1810;
+  width: min(100vw, calc(100vh * 1.6));
+  height: min(100vh, calc(100vw / 1.6));
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
 }
 
-/* Right Panel Authentic Amber Dot-Matrix Display (DMD) */
-.dmd-bezel {
-  padding: 7px;
-  border-radius: 14px;
-  background: linear-gradient(160deg, #cfd6dc, #4c535a 55%, #e4e9ed);
-  border: 2.5px solid #4a2819;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
-}
-
-.dmd-screen {
-  background:
-    radial-gradient(rgba(255, 168, 42, 0.12) 1px, transparent 1px),
-    linear-gradient(180deg, #1a0c04 0%, #0d0602 100%);
-  background-size: 5px 5px, 100% 100%;
-  border-radius: 8px;
-  border: 2px solid #6b3b14;
-  padding: 12px 12px 10px;
-  font-family: "Courier New", Consolas, monospace;
-  box-shadow: inset 0 0 22px rgba(255, 130, 24, 0.25);
-}
-
-.dmd-header-row {
+.cabinet-controls {
+  position: absolute;
+  bottom: 14px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  margin-bottom: 3px;
+  flex-direction: column;
+  gap: 7px;
+  width: 182px;
+  z-index: 4;
 }
 
-.dmd-tag {
-  color: #42e8ff;
-  text-shadow: 0 0 8px rgba(66, 232, 255, 0.75);
+.left-controls {
+  left: max(12px, calc(50vw - min(50vw, 80vh) + 12px));
 }
 
-.dmd-ball {
-  color: var(--dmd-hot);
-  text-shadow: 0 0 8px rgba(255, 174, 43, 0.8);
+.right-controls {
+  right: max(12px, calc(50vw - min(50vw, 80vh) + 12px));
 }
 
-.dmd-score {
-  font-size: 42px;
-  line-height: 1.02;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-  text-align: right;
-  color: var(--dmd-hot);
-  text-shadow:
-    0 0 14px rgba(255, 160, 32, 0.95),
-    0 0 26px rgba(255, 92, 12, 0.55);
-  margin: 4px 0 7px;
-}
-
-.dmd-banner {
-  min-height: 22px;
+.arcade-btn {
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1.5px solid #c99748;
+  background: linear-gradient(180deg, rgba(64, 36, 22, 0.92) 0%, rgba(32, 17, 10, 0.95) 100%);
+  color: #fcefd4;
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.7px;
-  text-align: center;
-  color: #fff6dc;
-  background: rgba(255, 136, 28, 0.24);
-  border: 1px solid rgba(255, 174, 43, 0.55);
-  border-radius: 4px;
-  padding: 3px 6px;
-  margin-bottom: 9px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dmd-stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.dmd-stat {
-  background: rgba(255, 148, 36, 0.14);
-  border: 1px solid rgba(255, 174, 43, 0.35);
-  border-radius: 5px;
-  padding: 4px 5px;
-  text-align: center;
-}
-
-.dmd-stat-label {
-  display: block;
-  font-size: 9px;
-  color: #e69e54;
-  letter-spacing: 1px;
-}
-
-.dmd-stat-val {
-  font-size: 16px;
-  font-weight: 900;
-  color: var(--dmd-hot);
-  text-shadow: 0 0 8px rgba(255, 156, 36, 0.75);
-}
-
-.highscore-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-family: "Courier New", Consolas, monospace;
-  font-size: 12.5px;
-}
-
-.highscore-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 7px;
-  border-radius: 5px;
-  background: rgba(168, 126, 72, 0.18);
-  color: #301b12;
-  font-weight: 700;
-}
-
-.highscore-row.highlight {
-  background: #e03e2d;
-  color: #fffaf0;
-  font-weight: 900;
-}
-
-.action-pad {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.deck-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.deck-btn {
-  padding: 10px 8px;
-  border-radius: 8px;
-  border: 2px solid #8a5b32;
-  background: linear-gradient(180deg, #189fb8 0%, #0d6375 100%);
-  color: #ffffff;
-  font-weight: 900;
-  font-size: 12px;
-  letter-spacing: 1px;
   cursor: pointer;
-  box-shadow: 0 3px 0 #073945;
-  transition: transform 0.06s ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 180, 0.25),
+    0 3px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.06s ease, filter 0.1s ease;
 }
 
-.deck-btn:hover {
-  filter: brightness(1.08);
+.arcade-btn:hover {
+  filter: brightness(1.14);
+  border-color: #ffe08a;
 }
 
-.deck-btn:active,
-.deck-btn.pressed {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #073945;
+.arcade-btn:active,
+.arcade-btn.pressed {
+  transform: translateY(1.5px);
+  background: linear-gradient(180deg, #24c6dc 0%, #0d6a7e 100%);
+  color: #071b22;
+}
+
+.flip-btn {
+  background: linear-gradient(180deg, rgba(20, 126, 148, 0.94) 0%, rgba(11, 72, 86, 0.96) 100%);
+  border-color: #6fe3f2;
 }
 
 .launch-btn {
-  background: linear-gradient(180deg, #f25a38 0%, #b82514 100%);
-  border-color: #7d180c;
-  box-shadow: 0 3px 0 #5e1108;
+  background: linear-gradient(180deg, rgba(224, 68, 42, 0.95) 0%, rgba(146, 30, 16, 0.97) 100%);
+  border-color: #ffb87a;
 }
 
 .nudge-btn {
-  background: linear-gradient(180deg, #f5b335 0%, #c77610 100%);
-  border-color: #7d4908;
-  color: #241004;
-  box-shadow: 0 3px 0 #5e3606;
+  background: linear-gradient(180deg, rgba(212, 134, 28, 0.94) 0%, rgba(132, 74, 12, 0.96) 100%);
+  border-color: #ffe28a;
 }
 
 .util-btn {
-  padding: 7px 6px;
-  font-size: 11px;
-  background: linear-gradient(180deg, #5e3824 0%, #3b2014 100%);
-  box-shadow: 0 2px 0 #1f100a;
+  padding: 6px 8px;
+  font-size: 10px;
+  opacity: 0.9;
 }
